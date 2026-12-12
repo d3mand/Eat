@@ -13,6 +13,7 @@ for ($i = 1; ; $i++) {
 }
 $sql = preg_replace('/^\s*--.*$/m', '', file_get_contents(__DIR__ . '/database/schema.sql'));
 foreach (array_filter(array_map('trim', explode(';', $sql))) as $q) $pdo->exec($q);
+if (!$pdo->query("SHOW COLUMNS FROM orders LIKE 'customer_address'")->fetch()) $pdo->exec('ALTER TABLE orders ADD customer_address VARCHAR(300) NULL AFTER customer_phone');
 $pass = (string)getenv('ADMIN_PASSWORD');
 if (strlen($pass) >= 10) {
     // INSERT IGNORE: паролата, сменена от админ панела, не се презаписва.

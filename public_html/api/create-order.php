@@ -57,8 +57,9 @@ if (!is_array($data)) api_json(400,['success'=>false,'message'=>'Невалид�
 if (!empty($data['website'])) api_json(200,['success'=>true,'order_number'=>'','email_sent'=>false]);
 $customer=is_array($data['customer']??null)?$data['customer']:[];
 $name=clean_string($customer['name']??'',160); $phone=clean_string($customer['phone']??'',60); $email=clean_string($customer['email']??'',190);
-$notes=clean_string($data['notes']??'',4000); $items=$data['items']??null;
-if ($name==='' || $phone==='') api_json(422,['success'=>false,'message'=>'Попълни име и телефон.']);
+$address=clean_string($customer['address']??'',300);
+    $notes=clean_string($data['notes']??'',4000); $items=$data['items']??null;
+if ($name==='' || $phone==='' || $address==='') api_json(422,['success'=>false,'message'=>'Попълни име, телефон и адрес за доставка.']);
 if ($email!=='' && !filter_var($email,FILTER_VALIDATE_EMAIL)) api_json(422,['success'=>false,'message'=>'Имейл адресът не е валиден.']);
 if (!is_array($items) || count($items)<1 || count($items)>80) api_json(422,['success'=>false,'message'=>'Поръчката трябва да съдържа между 1 и 80 позиции.']);
 
@@ -93,8 +94,8 @@ try {
     $menuTitle=(string)($pdo->query('SELECT title FROM menu_settings WHERE id=1')->fetchColumn() ?: 'Поръчка от сайта');
     $orderNumber='FO-'.date('Ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
     $pdo->beginTransaction();
-    $insert=$pdo->prepare("INSERT INTO orders (order_number,customer_name,customer_phone,customer_email,notes,menu_title,total,status,email_status) VALUES (?,?,?,?,?,?,?,'new','pending')");
-    $insert->execute([$orderNumber,$name,$phone,$email?:null,$notes?:null,$menuTitle,$calculatedTotal]);
+    $insert=$pdo->prepare("INSERT INTO orders (order_number,customer_name,customer_phone,customer_address,customer_email,notes,menu_title,total,status,email_status) VALUES (?,?,?,?,?,?,?,?,'new','pending')");
+    $insert->execute([$orderNumber,$name,$phone,$address,$email?:null,$notes?:null,$menuTitle,$calculatedTotal]);
     $orderId=(int)$pdo->lastInsertId();
     $lineInsert=$pdo->prepare('INSERT INTO order_items (order_id,product_id,item_kind,item_name,parent_name,quantity,unit_price,line_total) VALUES (?,?,?,?,?,?,?,?)');
     foreach ($cleanItems as $line) $lineInsert->execute([$orderId,$line['product_id'],$line['kind'],$line['name'],$line['parent_name']?:null,$line['quantity'],$line['unit_price'],$line['line_total']]);
@@ -102,7 +103,7 @@ try {
 
     $mailSent=false; $mailError=null;
     try {
-        $mailLines=['Нова поръчка: '.$orderNumber,'Меню: '.$menuTitle,'','Клиент: '.$name,'Телефон: '.$phone];
+        $mailLines=['Нова поръчка: '.$orderNumber,'Меню: '.$menuTitle,'','Клиент: '.$name,'Телефон: '.$phone,'Адрес: '.$address];
         if ($email!=='') $mailLines[]='Имейл: '.$email;
         $mailLines[]=''; $mailLines[]='ПОЗИЦИИ:';
         foreach ($cleanItems as $line) {

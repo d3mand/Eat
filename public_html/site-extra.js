@@ -1,27 +1,30 @@
-// Редактиране на текстовете и банера + подредба на ястията.
+// Редактиране на банера и долния надпис + подредба на ястията.
 (() => {
   const q = s => document.querySelector(s);
   const targets = { eyebrow: q('.hero .eyebrow'), heading: q('.hero h1'), intro: q('.hero-copy p'), footer_note: q('.footer span') };
-  const labels = { eyebrow: 'Малък надпис над заглавието', heading: 'Голямо заглавие', intro: 'Текст под заглавието', footer_note: 'Надпис в долната част на страницата' };
-  const img = q('#heroImage'), originalBanner = img.src;
+  const labels = { footer_note: 'Надпис в долната част на страницата' };
+  const img = q('#heroImage');
+  q('.hero').style.background = '#693b29';
   let banner = '';
 
   const panel = document.createElement('form');
   panel.style.cssText = 'margin-bottom:28px';
-  panel.innerHTML = '<h2>Надписи и банер</h2>' +
+  panel.innerHTML = '<h2>Банер и надпис</h2>' +
     Object.entries(labels).map(([k, t]) => `<div class="field"><label for="sc_${k}">${t}</label><input id="sc_${k}" maxlength="${k === 'intro' || k === 'footer_note' ? 600 : 255}"></div>`).join('') +
     '<div class="field"><label for="sc_file">Снимка за банера (широка, хоризонтална)</label><input id="sc_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="sc_preview" alt="Преглед на банера" style="width:100%;max-height:180px;object-fit:cover;margin-top:8px"></div>' +
-    '<button type="button" id="sc_reset">Върни първоначалната снимка</button> <button type="submit" class="primary-btn">Запази надписите и банера</button><div class="status" id="sc_status" aria-live="polite"></div>';
+    '<button type="submit" class="primary-btn">Запази</button><div class="status" id="sc_status" aria-live="polite"></div>';
   q('#adminSettingsTab').prepend(panel);
 
   function apply(c) {
     if (c) {
       for (const k in targets) targets[k].textContent = c[k];
       banner = c.banner || '';
-      img.src = banner || originalBanner;
+      if (banner) img.src = banner;
+      img.hidden = !banner;
     }
-    for (const k in targets) q('#sc_' + k).value = targets[k].textContent;
-    q('#sc_preview').src = img.src;
+    for (const k in labels) q('#sc_' + k).value = targets[k].textContent;
+    q('#sc_preview').hidden = !banner;
+    if (banner) q('#sc_preview').src = banner;
   }
 
   async function post(body) {
@@ -42,15 +45,14 @@
       c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
       banner = c.toDataURL('image/jpeg', 0.85);
-      q('#sc_preview').src = banner;
+      q('#sc_preview').src = banner; q('#sc_preview').hidden = false;
       q('#sc_status').textContent = 'Натисни „Запази“, за да се покаже на клиентите.';
     } catch { q('#sc_status').textContent = 'Снимката не може да се отвори. Избери JPG, PNG или WebP.'; }
   });
-  q('#sc_reset').addEventListener('click', () => { banner = ''; q('#sc_file').value = ''; q('#sc_preview').src = originalBanner; });
   panel.addEventListener('submit', async e => {
     e.preventDefault();
     const body = { banner };
-    for (const k in targets) body[k] = q('#sc_' + k).value;
+    for (const k in targets) body[k] = k in labels ? q('#sc_' + k).value : targets[k].textContent;
     try { apply((await post(body)).content); q('#sc_status').textContent = 'Запазено за всички клиенти.'; }
     catch (err) { q('#sc_status').textContent = err.message; }
   });
