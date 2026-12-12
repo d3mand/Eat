@@ -13,6 +13,17 @@ function smtp_command($socket,string $command,array $expected): string {
     if (!in_array($code,$expected,true)) throw new RuntimeException('SMTP rejected command: '.trim($response));
     return $response;
 }
+// Изпращане по HTTPS (Railway Free/Hobby блокират SMTP).
+function send_resend_email(array $config,string $subject,string $body): void {
+    $m=$config['smtp'];
+    $payload=json_encode(['from'=>$m['from_email']?:'onboarding@resend.dev','to'=>[$m['notify_email']],'subject'=>$subject,'text'=>$body]);
+    $ctx=stream_context_create(['http'=>['method'=>'POST','timeout'=>15,'ignore_errors'=>true,'content'=>$payload,
+        'header'=>"Authorization: Bearer ".$config['resend_api_key']."\r\nContent-Type: application/json\r\nUser-Agent: food-order\r\n"]]);
+    $res=@file_get_contents('https://api.resend.com/emails',false,$ctx);
+    $status=$http_response_header[0]??'';
+    if ($res===false || !preg_match('~\s2\d\d\b~',$status)) throw new RuntimeException('Resend error: '.$status.' '.$res);
+}
+
 function send_smtp_email(array $smtp,string $subject,string $body): void {
     foreach (['host','port','username','password','from_email','from_name','notify_email'] as $key) if (empty($smtp[$key])) throw new RuntimeException('Missing SMTP setting: '.$key);
     $secure=strtolower((string)($smtp['secure']??'tls')); $host=(string)$smtp['host']; $port=(int)$smtp['port'];
@@ -102,7 +113,9 @@ try {
         if ($notes!=='') { $mailLines[]=''; $mailLines[]='Коментар: '.$notes; }
         $scheme=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https://':'http://';
         $mailLines[]=''; $mailLines[]='Административен панел: '.$scheme.($_SERVER['HTTP_HOST']??'').'/admin-orders.php';
-        send_smtp_email($config['smtp']??[],'Нова поръчка '.$orderNumber,implode("\n",$mailLines));
+        $subject='Нова поръчка '.$orderNumber; $body=implode("\n",$mailLines);
+        if (!empty($config['resend_api_key'])) send_resend_email($config,$subject,$body);
+        else send_smtp_email($config['smtp']??[],$subject,$body);
         $mailSent=true; $pdo->prepare("UPDATE orders SET email_status='sent',email_error=NULL WHERE id=?")->execute([$orderId]);
     } catch (Throwable $mailException) {
         $mailError=substr($mailException->getMessage(),0,2000);
