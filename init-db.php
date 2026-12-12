@@ -1,0 +1,23 @@
+<?php
+// Изпълнява се при всеки старт: създава таблиците и администраторската парола, ако липсват.
+$c = require __DIR__ . '/private/config.php';
+$d = $c['db'];
+for ($i = 1; ; $i++) {
+    try {
+        $pdo = new PDO("mysql:host={$d['host']};port={$d['port']};dbname={$d['name']};charset=utf8mb4", $d['user'], $d['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        break;
+    } catch (PDOException $e) {
+        if ($i >= 20) { fwrite(STDERR, "DB: " . $e->getMessage() . "\n"); exit(1); }
+        sleep(3);
+    }
+}
+$sql = preg_replace('/^\s*--.*$/m', '', file_get_contents(__DIR__ . '/database/schema.sql'));
+foreach (array_filter(array_map('trim', explode(';', $sql))) as $q) $pdo->exec($q);
+$pass = (string)getenv('ADMIN_PASSWORD');
+if (strlen($pass) >= 10) {
+    // INSERT IGNORE: паролата, сменена от админ панела, не се презаписва.
+    $pdo->prepare('INSERT IGNORE INTO admin_auth (id,password_hash) VALUES (1,?)')->execute([password_hash($pass, PASSWORD_DEFAULT)]);
+} else {
+    fwrite(STDERR, "ADMIN_PASSWORD липсва или е под 10 символа\n");
+}
+echo "DB ready\n";
