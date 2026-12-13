@@ -47,16 +47,42 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     }
 }
 $authenticated=!empty($_SESSION['authenticated']);
-$orders=[]; $itemsByOrder=[];
+$orders=[]; $itemsByOrder=[]; $totals=[];
+$day=static function(string $key): ?DateTimeImmutable {
+    $v=(string)($_GET[$key]??'');
+    $d=DateTimeImmutable::createFromFormat('!Y-m-d',$v);
+    return ($d && $d->format('Y-m-d')===$v) ? $d : null;
+};
+$from=$day('from'); $to=$day('to');
+if ($from && $to && $from>$to) [$from,$to]=[$to,$from];
+$filtered=$from || $to;
 if ($authenticated) {
     try {
         $pdo=db();
-        $orders=$pdo->query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200')->fetchAll();
+        // Датите са по българско време, а в базата часът е UTC.
+        $where=[]; $args=[]; $utc=new DateTimeZone('UTC');
+        if ($from) { $where[]='created_at >= ?'; $args[]=$from->setTimezone($utc)->format('Y-m-d H:i:s'); }
+        if ($to) { $where[]='created_at < ?'; $args[]=$to->modify('+1 day')->setTimezone($utc)->format('Y-m-d H:i:s'); }
+        $st=$pdo->prepare('SELECT * FROM orders'.($where?' WHERE '.implode(' AND ',$where):'').' ORDER BY created_at DESC'.($filtered?'':' LIMIT 200'));
+        $st->execute($args); $orders=$st->fetchAll();
         if ($orders) {
             $ids=array_map(fn($o)=>(int)$o['id'],$orders);
             $marks=implode(',',array_fill(0,count($ids),'?'));
             $stmt=$pdo->prepare("SELECT * FROM order_items WHERE order_id IN ($marks) ORDER BY id ASC"); $stmt->execute($ids);
             foreach($stmt->fetchAll() as $item) $itemsByOrder[(int)$item['order_id']][]=$item;
+        }
+        if ($filtered) {
+            // Всички продукти от менюто (и с 0 поръчки), плюс поръчаните, които вече са изтрити.
+            foreach($pdo->query('SELECT id,name FROM menu_products ORDER BY sort_order')->fetchAll() as $p) $totals[$p['id'].'|product|'.$p['name']]=[$p['name'],0];
+            foreach($orders as $o) {
+                if ($o['status']==='cancelled') continue;
+                foreach($itemsByOrder[(int)$o['id']]??[] as $it) {
+                    $name=$it['item_kind']==='addon' ? $it['item_name'].' (добавка към '.$it['parent_name'].')' : $it['item_name'];
+                    $key=$it['product_id'].'|'.$it['item_kind'].'|'.$name;
+                    $totals[$key]??=[$name,0];
+                    $totals[$key][1]+=(int)$it['quantity'];
+                }
+            }
         }
     } catch(Throwable $e) { error_log('Order admin load failed: '.$e->getMessage()); $error='Неуспешна връзка с базата данни. Провери настройките и SQL таблиците.'; }
 }
@@ -74,10 +100,18 @@ $labels=['new'=>'Нова','accepted'=>'Приета','preparing'=>'Пригот
   <form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><div class="field"><label for="password">Парола</label><input id="password" name="password" type="password" required autocomplete="current-password"></div><button type="submit">Вход</button></form>
   <p class="muted"><a href="index.html">Обратно към поръчките</a></p></div>
 <?php else: ?>
-  <header class="top"><div><h1>Поръчки</h1><p>Последните 200 поръчки от сайта</p></div><div class="actions"><a class="btn secondary" href="index.html">Към менюто</a><form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><button class="secondary" name="logout" value="1" type="submit">Изход</button></form></div></header>
+  <header class="top"><div><h1>Поръчки</h1><p><?= $filtered ? 'Поръчки за избрания период' : 'Последните 200 поръчки от сайта' ?></p></div><div class="actions"><a class="btn secondary" href="index.html">Към менюто</a><form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><button class="secondary" name="logout" value="1" type="submit">Изход</button></form></div></header>
   <?php if ($error): ?><div class="error"><?=h($error)?></div><?php endif; ?>
+  <form method="get" class="card" style="padding:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:end">
+    <label>От дата<br><input type="date" name="from" value="<?=h($from?->format('Y-m-d')??'')?>"></label>
+    <label>До дата<br><input type="date" name="to" value="<?=h($to?->format('Y-m-d')??'')?>"></label>
+    <button type="submit">Покажи</button><a class="btn secondary" href="admin-orders.php">Изчисти</a>
+  </form>
+  <?php if ($filtered): ?><details class="card" style="padding:14px;margin-bottom:14px" open><summary><b>Общо поръчани за периода</b> (без отказаните)</summary>
+    <table style="width:100%;border-collapse:collapse;margin-top:8px"><?php foreach($totals as [$name,$qty]): ?><tr style="border-top:1px solid var(--line)"><td style="padding:6px 0"><?=h($name)?></td><td style="text-align:right"><b><?=$qty?></b> бр.</td></tr><?php endforeach; ?></table>
+  </details><?php endif; ?>
   <div class="stats"><div class="stat"><b><?=count($orders)?></b><span>поръчки в списъка</span></div><div class="stat"><b><?=count(array_filter($orders,fn($o)=>$o['status']==='new'))?></b><span>нови</span></div><div class="stat"><b><?=number_format(array_sum(array_map(fn($o)=>(float)$o['total'],$orders)),2,',','')?> €</b><span>обща сума в списъка</span></div></div>
-  <?php if (!$orders): ?><div class="card empty">Все още няма получени поръчки.</div><?php endif; ?>
+  <?php if (!$orders): ?><div class="card empty"><?= $filtered ? 'Няма поръчки за избрания период.' : 'Все още няма получени поръчки.' ?></div><?php endif; ?>
   <?php foreach($orders as $order): $id=(int)$order['id']; ?>
     <article class="order"><div class="order-head"><div><h2><?=h($order['order_number'])?> <span class="badge"><?=h($labels[$order['status']]??$order['status'])?></span></h2><div class="muted"><?=h(display_date($order['created_at']))?> · <?=h($order['menu_title'])?></div></div><div class="total"><?=number_format((float)$order['total'],2,',','')?> €</div></div>
     <div class="meta"><span><b>Клиент:</b> <?=h($order['customer_name'])?></span><span><b>Телефон:</b> <a href="tel:<?=h(preg_replace('/[^0-9+]/','',$order['customer_phone']))?>"><?=h($order['customer_phone'])?></a></span><?php if($order['customer_email']): ?><span><b>Имейл:</b> <a href="mailto:<?=h($order['customer_email'])?>"><?=h($order['customer_email'])?></a></span><?php endif; ?><span class="<?= $order['email_status']==='sent'?'mail-sent':'mail-failed' ?>"><b>Имейл известие:</b> <?= $order['email_status']==='sent'?'Изпратено':($order['email_status']==='failed'?'Неуспешно':'В изчакване') ?></span></div>
