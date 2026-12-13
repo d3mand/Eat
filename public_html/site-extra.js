@@ -110,3 +110,95 @@
 
   fetch('api/site.php', { cache: 'no-store' }).then(r => r.json()).then(j => apply(j.content)).catch(() => apply(null));
 })();
+
+// Изрязване и центриране на снимката на ястие + преглед в цял размер.
+(() => {
+  const RW = 1200, RH = 750; // 16:10, същото съотношение като картата в менюто
+  const css = document.createElement('style');
+  css.textContent = '.product-photo{height:auto!important;aspect-ratio:16/10;cursor:zoom-in}.upload-preview{width:128px;height:80px}' +
+    '#photoModal{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh}#photoModal::backdrop{background:rgba(0,0,0,.85)}' +
+    '#photoModal img{display:block;max-width:96vw;max-height:88vh;margin:auto}#photoModal button{display:block;margin:0 0 8px auto}';
+  document.head.append(css);
+
+  const modal = document.createElement('dialog');
+  modal.id = 'photoModal';
+  modal.innerHTML = '<form method="dialog"><button>✕ Затвори</button></form><img alt="">';
+  document.body.append(modal);
+  modal.addEventListener('click', e => { if (e.target.tagName !== 'BUTTON') modal.close(); });
+  document.addEventListener('click', e => {
+    const photo = e.target.closest('.product-photo');
+    if (!photo) return;
+    const big = modal.querySelector('img');
+    big.src = photo.src; big.alt = photo.alt;
+    modal.showModal();
+  });
+
+  const input = document.querySelector('#productImageFile');
+  const preview = document.querySelector('#productPreview');
+  const box = document.createElement('div');
+  box.hidden = true;
+  box.innerHTML = '<canvas width="1200" height="750" style="width:100%;max-width:480px;touch-action:none;cursor:move;border:1px solid var(--line);border-radius:8px"></canvas>' +
+    '<label style="display:block">Увеличение <input type="range" step="0.01" style="width:220px;vertical-align:middle"></label>' +
+    '<span class="tiny">Плъзни снимката, за да я центрираш. Така ще се вижда в менюто. После запази ястието.</span>';
+  const adjust = document.createElement('button');
+  adjust.type = 'button';
+  adjust.textContent = 'Настрой кадъра на текущата снимка';
+  input.closest('.field').append(adjust, box);
+  const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), zoom = box.querySelector('input');
+  let pic = null, x = 0, y = 0, drag = null;
+
+  function draw() {
+    const w = pic.width * zoom.value, h = pic.height * zoom.value;
+    // При голяма снимка не остават празни полета; при малка тя може да се мести в рамката.
+    x = Math.min(Math.max(x, Math.min(0, RW - w)), Math.max(0, RW - w));
+    y = Math.min(Math.max(y, Math.min(0, RH - h)), Math.max(0, RH - h));
+    ctx.fillStyle = '#eaded4'; ctx.fillRect(0, 0, RW, RH);
+    ctx.drawImage(pic, x, y, w, h);
+  }
+  function commit() { editorImage = canvas.toDataURL('image/jpeg', 0.85); preview.src = editorImage; }
+  function open(img) {
+    pic = img;
+    const cover = Math.max(RW / img.width, RH / img.height), contain = Math.min(RW / img.width, RH / img.height);
+    zoom.min = contain; zoom.max = cover * 4; zoom.value = cover;
+    x = (RW - img.width * cover) / 2; y = (RH - img.height * cover) / 2;
+    box.hidden = false;
+    draw();
+  }
+  function load(src, done) {
+    const img = new Image();
+    img.onload = () => { open(img); done?.(); };
+    img.onerror = () => toast('Снимката не може да се отвори.');
+    img.src = src;
+  }
+  // Прихваща избора на файл преди стария код.
+  document.addEventListener('change', e => {
+    if (e.target !== input) return;
+    e.stopPropagation();
+    const file = input.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    load(url, () => { commit(); URL.revokeObjectURL(url); });
+  }, true);
+  adjust.addEventListener('click', () => load(preview.src));
+  zoom.addEventListener('input', () => {
+    // Увеличава спрямо центъра на рамката.
+    const k = zoom.value / (+zoom.dataset.last || zoom.value);
+    x = RW / 2 - (RW / 2 - x) * k; y = RH / 2 - (RH / 2 - y) * k;
+    zoom.dataset.last = zoom.value; draw();
+  });
+  zoom.addEventListener('pointerdown', () => { zoom.dataset.last = zoom.value; });
+  zoom.addEventListener('keydown', () => { zoom.dataset.last = zoom.value; });
+  zoom.addEventListener('change', commit);
+  canvas.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const s = RW / canvas.clientWidth;
+    x += (e.clientX - drag[0]) * s; y += (e.clientY - drag[1]) * s;
+    drag = [e.clientX, e.clientY]; draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; commit(); });
+  // Скрива редактора при избор на друго ястие.
+  document.addEventListener('click', e => {
+    if (e.target.closest('#adminItemList [data-item-id], #addProduct')) { box.hidden = true; input.value = ''; }
+  });
+})();
