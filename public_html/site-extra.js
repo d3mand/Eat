@@ -1,10 +1,11 @@
 // Редактиране на банера и долния надпис + подредба на ястията.
 (() => {
   const q = s => document.querySelector(s);
-  const targets = { eyebrow: q('.hero .eyebrow'), heading: q('.hero h1'), intro: q('.hero-copy p'), footer_note: q('.footer span') };
+  const targets = { footer_note: q('.footer span') };
   const labels = { footer_note: 'Надпис в долната част на страницата' };
   const img = q('#heroImage');
-  q('.hero').style.background = '#693b29';
+  const email = q('#customerEmail');
+  let showEmail = true;
   let banner = '';
 
   const panel = document.createElement('form');
@@ -15,8 +16,28 @@
     '<button type="submit" class="primary-btn">Запази</button><div class="status" id="sc_status" aria-live="polite"></div>';
   q('#adminSettingsTab').prepend(panel);
 
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.style.cssText = 'display:block;margin-bottom:14px';
+  panel.querySelector('h2').after(toggle);
+  function applyEmail() {
+    email.closest('.field').style.display = showEmail ? '' : 'none';
+    email.disabled = !showEmail;
+    if (!showEmail) email.value = '';
+    toggle.textContent = showEmail ? 'Изключи полето „Имейл (по желание)“' : 'Включи полето „Имейл (по желание)“';
+  }
+  applyEmail();
+  toggle.addEventListener('click', async () => {
+    try {
+      const j = await post({ action: 'email_field', show: !showEmail, footer_note: targets.footer_note.textContent });
+      showEmail = !!Number(j.content.show_email); applyEmail();
+      toast(showEmail ? 'Полето Имейл е включено.' : 'Полето Имейл е изключено.');
+    } catch (err) { toast(err.message); }
+  });
+
   function apply(c) {
     if (c) {
+      showEmail = !!Number(c.show_email); applyEmail();
       for (const k in targets) targets[k].textContent = c[k];
       banner = c.banner || '';
       if (banner) img.src = banner;
