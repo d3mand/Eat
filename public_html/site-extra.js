@@ -40,8 +40,7 @@
       showEmail = !!Number(c.show_email); applyEmail();
       for (const k in targets) targets[k].textContent = c[k];
       banner = c.banner || '';
-      if (banner) img.src = banner;
-      img.hidden = !banner;
+      img.src = banner || 'banner.jpg';
     }
     for (const k in labels) q('#sc_' + k).value = targets[k].textContent;
     q('#sc_preview').hidden = !banner;

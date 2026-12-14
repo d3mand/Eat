@@ -1,0 +1,38 @@
+@font-face{font-family:'Cormorant';font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Cormorant';font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:'Manrope';font-weight:400;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:'Manrope';font-weight:700;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+
+:root{--ink:#1f2b22;--muted:#5c6a5e;--brand:#2f5d3a;--brand-dark:#234a2d;--cream:#eef2e8;--line:#d9e0d0;--card:#fcfdf9;--green:#4f7a45;--soft:#f5f8ef;--beet:#8e2850;--shadow:0 10px 30px rgba(31,59,37,.08)}
+body{font-family:Manrope,Arial,sans-serif;background:var(--cream)}
+.page{max-width:1200px}
+.hero{background:none}.hero img{border-radius:0 0 28px 28px}
+.topbar{display:none}
+h1,h2,h3,.section-title,.intro h2,.panel-card h3{font-family:Cormorant,Georgia,serif!important;font-weight:600!important}
+.intro{background:var(--brand-dark);color:#f3f6ec;border:0;border-radius:22px;padding:30px 24px;margin:20px 0 30px;text-align:center}
+.intro h2{font-size:clamp(30px,4.4vw,46px);line-height:1.08}
+.intro p,.intro .contactline{color:#d5e2cd!important;font-size:14px}
+.intro .deadline{color:#fff!important}
+.layout{grid-template-columns:minmax(0,1fr) 340px;gap:28px}
+.section-title{font-size:44px;line-height:1;margin-bottom:18px;color:var(--brand-dark)}
+.menu-grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px}
+.product-card{padding:0;border:0;border-radius:20px;display:flex;flex-direction:column}
+.product-card:before{display:none}
+.product-top{display:flex;flex-direction:column;gap:0;flex:1}
+.product-photo{border-radius:0}
+.product-top>div{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.product-title{font-family:Cormorant,Georgia,serif!important;font-size:27px;line-height:1.1;font-weight:600}
+.price{color:var(--ink);font-family:Cormorant,Georgia,serif;font-size:26px}
+.product-weight{font-size:12px}
+.ingredients{font-size:13.5px;line-height:1.65;flex:1}
+.control-label{text-transform:none;letter-spacing:0;font-size:12px;color:var(--muted)}
+.qty-stepper{border-radius:99px}.qty-stepper button{background:#e6eedc}
+.addon-select,.field input,.field textarea{border-radius:10px}
+.panel-card{border:1px solid var(--line);border-radius:20px;padding:22px}
+.panel-card h3{font-size:28px}
+.primary-btn{border-radius:99px}
+.product-photo:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--beet);outline-offset:2px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.order-panel{position:static}}
+@media(max-width:560px){.hero{margin:0 -10px}.hero img{border-radius:0 0 18px 18px}.intro{padding:22px 16px;border-radius:18px;margin-top:14px}.menu-grid{grid-template-columns:1fr}.section-title{font-size:36px}.product-top{display:flex}.product-photo{height:auto!important}}
