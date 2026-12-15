@@ -93,7 +93,7 @@ try {
     }
     if ($calculatedTotal<=0 || $calculatedTotal>100000) api_json(422,['success'=>false,'message'=>'Общата сума на поръчката е невалидна.']);
     $menuTitle=(string)($pdo->query('SELECT title FROM menu_settings WHERE id=1')->fetchColumn() ?: 'Поръчка от сайта');
-    $orderNumber='FO-'.date('Ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
+    $orderNumber='ETH-'.date('Ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
     $pdo->beginTransaction();
     $insert=$pdo->prepare("INSERT INTO orders (order_number,customer_name,customer_phone,customer_address,customer_email,notes,menu_title,total,status,email_status) VALUES (?,?,?,?,?,?,?,?,'new','pending')");
     $insert->execute([$orderNumber,$name,$phone,$address,$email?:null,$notes?:null,$menuTitle,$calculatedTotal]);
