@@ -59,7 +59,7 @@
 
 <section id="adminPage" class="admin-page hidden">
   <header class="admin-header"><div><h1>Администраторски панел</h1><p>Централно управление на менюто, добавките, цените и настройките за всички клиенти.</p></div><div class="admin-actions"><button class="secondary-btn" id="backToSite">Към формата за поръчки</button></div></header>
-  <nav class="admin-tabs"><a class="tab-link" href="admin-orders.php">Поръчки</a><button class="tab-btn active" data-tab="settings">Основни настройки</button><button class="tab-btn" data-tab="menu">Меню и ястия</button><button class="tab-btn" data-tab="backup">Архив и възстановяване</button></nav>
+  <nav class="admin-tabs"><a class="tab-link" href="admin-orders.php">Поръчки</a><button class="tab-btn" data-tab="menu">Меню и ястия</button><button class="tab-btn active" data-tab="settings">Основни настройки</button></nav>
   <div id="adminMenuTab" class="admin-layout hidden">
     <aside class="admin-card"><h2>Ястия</h2><button class="primary-btn full" id="addProduct">+ Добави ястие</button><div class="item-list" id="adminItemList"></div><p class="tiny">Избери ястие, за да редактираш информацията му.</p></aside>
     <section class="admin-card"><h2 id="editorHeading">Редакция на ястие</h2>
@@ -88,17 +88,16 @@
       <div class="field" hidden><label for="settingSubtitle">Подзаглавие</label><input id="settingSubtitle"></div>
       <div class="field" hidden><label for="settingDeadline">Информация за срок на поръчките</label><textarea id="settingDeadline"></textarea></div>
       <div class="field" hidden><label for="settingContact">Контактна информация</label><textarea id="settingContact"></textarea></div>
+      <div class="field" id="backupBlock"><label>Архив и възстановяване</label>
+      <p class="muted" style="font-size:13px;margin:4px 0 8px">Изтегли резервно копие на менюто и настройките или зареди архив от предишна версия.</p>
+      <div class="admin-actions"><button class="primary-btn" id="exportData" type="button">Изтегли архив (.json)</button><label class="secondary-btn" for="importData" style="display:inline-flex;align-items:center">Зареди архив</label><input id="importData" type="file" accept="application/json,.json" hidden><button class="danger-btn" id="resetData" type="button">Възстанови примерното меню</button></div>
+      <div class="status" id="backupStatus" aria-live="polite"></div>
+      <p class="tiny">Архивът се изтегля от централната база данни и може да бъде използван за възстановяване на менюто за всички клиенти.</p></div>
       <div class="field"><label for="settingPin">Нова парола за администратора</label><input id="settingPin" type="password" minlength="10" autocomplete="new-password" placeholder="Поне 10 символа; остави празно без промяна"></div>
       <button class="primary-btn" type="submit">Запази настройките</button><div class="status" id="settingsStatus" aria-live="polite"></div>
     </form>
   </section>
-  <section id="adminBackupTab" class="admin-card settings-wrap hidden">
-    <h2>Архив и възстановяване</h2>
-    <p class="muted" style="font-size:13px">Изтегли резервно копие на менюто и настройките или зареди архив от предишна версия.</p>
-    <div class="admin-actions"><button class="primary-btn" id="exportData">Изтегли архив (.json)</button><label class="secondary-btn" for="importData" style="display:inline-flex;align-items:center">Зареди архив</label><input id="importData" type="file" accept="application/json,.json" hidden><button class="danger-btn" id="resetData" type="button">Възстанови примерното меню</button></div>
-    <div class="status" id="backupStatus" aria-live="polite"></div>
-    <p class="tiny" style="margin-top:16px">Архивът се изтегля от централната база данни и може да бъде използван за възстановяване на менюто за всички клиенти.</p>
-  </section>
+  <section id="adminBackupTab" class="hidden"></section>
 </section>
 
 <dialog class="login-dialog" id="loginDialog"><h2>Администраторски достъп</h2><p>Въведи администраторската парола, зададена за сайта.</p><form id="loginForm"><div class="field"><label for="adminPin">Администраторска парола</label><input id="adminPin" type="password" autocomplete="current-password" required></div><div class="status" id="loginError" style="color:#9a3829"></div><div class="dialog-actions"><button class="secondary-btn" type="button" id="cancelLogin">Отказ</button><button class="primary-btn" type="submit">Вход</button></div></form></dialog>

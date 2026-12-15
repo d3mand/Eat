@@ -27,7 +27,7 @@
     Object.entries(labels).map(([k, t]) => `<div class="field"><label for="sc_${k}">${t}</label><input id="sc_${k}" maxlength="600"></div>`).join('') +
     '<button type="button" id="sc_email" style="display:block;margin-bottom:14px"></button><div class="status" id="sc_status" aria-live="polite"></div>';
   const settingsForm = q('#settingsForm');
-  settingsForm.insertBefore(panel, q('#settingPin').closest('.field'));
+  settingsForm.insertBefore(panel, q('#backupBlock'));
   panel.after(...[]); // панелът остава във формата; запазването е с общия бутон
   q('#settingTitle').required = false;
 
@@ -281,10 +281,10 @@
   });
 })();
 
-// Връзки от страницата с поръчките: index.html?admin=settings|menu|backup
+// Връзки от страницата с поръчките: index.html?admin=settings|menu
 (() => {
   const tab = new URLSearchParams(location.search).get('admin');
-  if (!['settings', 'menu', 'backup'].includes(tab)) return;
+  if (!['settings', 'menu'].includes(tab)) return;
   fetch('api/admin-auth.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'status' }) })
     .then(r => r.json())
     .then(async j => {
