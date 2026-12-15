@@ -21,7 +21,7 @@
     '<label>Цвят на текста <input type="color" id="rte_color" value="#ffffff"></label>' +
     '<label>Основен цвят <input type="color" id="rte_base" value="#f3f6ec"></label>' +
     '<label>Фон на полето <input type="color" id="rte_bg" value="#234a2d"></label></div>' +
-    '<div class="rte-bar"><span class="tiny">Преглед като на:</span><button type="button" data-view="1164" aria-pressed="true">Компютър</button><button type="button" data-view="354" aria-pressed="false">Телефон</button></div>' +
+    '<div class="rte-bar"><span class="tiny">Преглед като на:</span><button type="button" data-view="1122" aria-pressed="true">Компютър</button><button type="button" data-view="354" aria-pressed="false">Телефон</button></div>' +
     '<div id="sc_wrap" style="overflow:hidden;margin:0 auto"><div id="sc_intro" class="intro" contenteditable="true" role="textbox" aria-multiline="true" style="margin:0;transform-origin:0 0"></div></div></div>' +
     '<div class="field"><label for="sc_file">Снимка за банера (широка, хоризонтална)</label><input id="sc_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="sc_preview" alt="Преглед на банера" style="width:100%;max-height:180px;object-fit:cover;margin-top:8px" hidden></div>' +
     Object.entries(labels).map(([k, t]) => `<div class="field"><label for="sc_${k}">${t}</label><input id="sc_${k}" maxlength="600"></div>`).join('') +
@@ -50,13 +50,13 @@
   // ---- Редактор на свободен текст ----
   const ed = q('#sc_intro'), pub = q('.intro'), wrap = q('#sc_wrap');
   // Същата ширина като на страницата за клиентите, смалена с transform, така че текстът се пренася съвсем еднакво.
-  let viewW = 1164;
+  let viewW = 1122;
   function fit() {
     const avail = wrap.parentElement.clientWidth || viewW;
     const s = Math.min(1, avail / viewW);
     ed.style.width = viewW + 'px';
     const phone = viewW < 600;
-    ed.style.padding = phone ? '22px 16px' : ''; ed.style.borderRadius = phone ? '18px' : '';
+    ed.style.padding = phone ? '11px 16px' : ''; ed.style.borderRadius = phone ? '18px' : '';
     ed.style.transform = `scale(${s})`;
     wrap.style.width = Math.round(viewW * s) + 'px';
     wrap.style.height = Math.ceil(ed.offsetHeight * s) + 'px';
