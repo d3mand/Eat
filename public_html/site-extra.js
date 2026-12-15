@@ -8,18 +8,30 @@
   let showEmail = true;
   let banner = '';
 
-  const panel = document.createElement('form');
-  panel.style.cssText = 'margin-bottom:28px';
-  panel.innerHTML = '<h2>Банер и надпис</h2>' +
-    Object.entries(labels).map(([k, t]) => `<div class="field"><label for="sc_${k}">${t}</label><input id="sc_${k}" maxlength="${k === 'intro' || k === 'footer_note' ? 600 : 255}"></div>`).join('') +
-    '<div class="field"><label for="sc_file">Снимка за банера (широка, хоризонтална)</label><input id="sc_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="sc_preview" alt="Преглед на банера" style="width:100%;max-height:180px;object-fit:cover;margin-top:8px"></div>' +
-    '<button type="submit" class="primary-btn">Запази</button><div class="status" id="sc_status" aria-live="polite"></div>';
-  q('#adminSettingsTab').prepend(panel);
+  const FONTS = ['Manrope', 'Cormorant', 'Arial', 'Georgia', 'Times New Roman', 'Verdana', 'Courier New'];
+  const SIZES = [12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 60];
+  const panel = document.createElement('div');
+  panel.innerHTML =
+    '<div class="field"><label for="sc_intro">Текст в горната част на сайта</label>' +
+    '<div class="rte-bar" role="toolbar" aria-label="Форматиране">' +
+    '<button type="button" data-cmd="bold" title="Получер"><b>B</b></button><button type="button" data-cmd="italic" title="Курсив"><i>I</i></button><button type="button" data-cmd="underline" title="Подчертан"><u>U</u></button>' +
+    '<select id="rte_font" aria-label="Шрифт"><option value="">Шрифт</option>' + FONTS.map(f => `<option>${f}</option>`).join('') + '</select>' +
+    '<select id="rte_size" aria-label="Големина"><option value="">Размер</option>' + SIZES.map(n => `<option value="${n}">${n}</option>`).join('') + '</select>' +
+    '<button type="button" data-cmd="justifyLeft" title="Наляво">⬅</button><button type="button" data-cmd="justifyCenter" title="В центъра">↔</button><button type="button" data-cmd="justifyRight" title="Надясно">➡</button>' +
+    '<label>Цвят на текста <input type="color" id="rte_color" value="#ffffff"></label>' +
+    '<label>Основен цвят <input type="color" id="rte_base" value="#f3f6ec"></label>' +
+    '<label>Фон на полето <input type="color" id="rte_bg" value="#234a2d"></label></div>' +
+    '<div class="rte-bar"><span class="tiny">Преглед като на:</span><button type="button" data-view="1164" aria-pressed="true">Компютър</button><button type="button" data-view="354" aria-pressed="false">Телефон</button></div>' +
+    '<div id="sc_wrap" style="overflow:hidden;margin:0 auto"><div id="sc_intro" class="intro" contenteditable="true" role="textbox" aria-multiline="true" style="margin:0;transform-origin:0 0"></div></div></div>' +
+    '<div class="field"><label for="sc_file">Снимка за банера (широка, хоризонтална)</label><input id="sc_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="sc_preview" alt="Преглед на банера" style="width:100%;max-height:180px;object-fit:cover;margin-top:8px" hidden></div>' +
+    Object.entries(labels).map(([k, t]) => `<div class="field"><label for="sc_${k}">${t}</label><input id="sc_${k}" maxlength="600"></div>`).join('') +
+    '<button type="button" id="sc_email" style="display:block;margin-bottom:14px"></button><div class="status" id="sc_status" aria-live="polite"></div>';
+  const settingsForm = q('#settingsForm');
+  settingsForm.insertBefore(panel, q('#settingPin').closest('.field'));
+  panel.after(...[]); // панелът остава във формата; запазването е с общия бутон
+  q('#settingTitle').required = false;
 
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.style.cssText = 'display:block;margin-bottom:14px';
-  panel.querySelector('h2').after(toggle);
+  const toggle = q('#sc_email');
   function applyEmail() {
     email.closest('.field').style.display = showEmail ? '' : 'none';
     email.disabled = !showEmail;
@@ -35,13 +47,87 @@
     } catch (err) { toast(err.message); }
   });
 
+  // ---- Редактор на свободен текст ----
+  const ed = q('#sc_intro'), pub = q('.intro'), wrap = q('#sc_wrap');
+  // Същата ширина като на страницата за клиентите, смалена с transform, така че текстът се пренася съвсем еднакво.
+  let viewW = 1164;
+  function fit() {
+    const avail = wrap.parentElement.clientWidth || viewW;
+    const s = Math.min(1, avail / viewW);
+    ed.style.width = viewW + 'px';
+    const phone = viewW < 600;
+    ed.style.padding = phone ? '22px 16px' : ''; ed.style.borderRadius = phone ? '18px' : '';
+    ed.style.transform = `scale(${s})`;
+    wrap.style.width = Math.round(viewW * s) + 'px';
+    wrap.style.height = Math.ceil(ed.offsetHeight * s) + 'px';
+  }
+  new ResizeObserver(fit).observe(ed);
+  addEventListener('resize', fit);
+  panel.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+    viewW = +b.dataset.view;
+    panel.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    fit();
+  }));
+  q('.tab-btn[data-tab="settings"]')?.addEventListener('click', () => setTimeout(fit, 0));
+  let introHtml = '', introBg = '', introColor = '', saved = null;
+  const esc = t => String(t || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function defaultIntro() {
+    const s = state.settings || {};
+    return `<div><span style="font-family:Cormorant,Georgia,serif;font-size:40px">${esc(s.title)}</span></div><div><span style="font-size:14px">${esc(s.subtitle)}</span></div>` +
+      `<div><b>${esc(s.deadline)}</b></div><div><span style="font-size:14px">${esc(s.contact)}</span></div>`;
+  }
+  function paint(el, html, bg, color) {
+    el.innerHTML = html || defaultIntro();
+    el.style.background = bg || ''; el.style.color = color || '';
+  }
+  renderHeader = () => { document.title = state.settings.title; };
+  const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
+  function syncPickers() { q('#rte_bg').value = hex(introBg, '#234a2d'); q('#rte_base').value = hex(introColor, '#f3f6ec'); }
+
+  let range = null;
+  document.addEventListener('selectionchange', () => {
+    const sel = document.getSelection();
+    if (sel.rangeCount && ed.contains(sel.anchorNode)) range = sel.getRangeAt(0);
+  });
+  function run(fn) {
+    ed.focus();
+    if (range) { const sel = document.getSelection(); sel.removeAllRanges(); sel.addRange(range); }
+    document.execCommand('styleWithCSS', false, true);
+    fn();
+  }
+  panel.querySelector('.rte-bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  panel.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => run(() => document.execCommand(b.dataset.cmd))));
+  q('#rte_font').addEventListener('change', e => { if (e.target.value) run(() => document.execCommand('fontName', false, e.target.value)); e.target.value = ''; });
+  q('#rte_size').addEventListener('change', e => {
+    const px = e.target.value; e.target.value = '';
+    if (!px) return;
+    run(() => {
+      document.execCommand('styleWithCSS', false, false); // дава <font size=7>, което после превръщаме в px
+      document.execCommand('fontSize', false, '7');
+      ed.querySelectorAll('font[size="7"]').forEach(f => { const sp = document.createElement('span'); sp.style.fontSize = px + 'px'; sp.innerHTML = f.innerHTML; f.replaceWith(sp); });
+    });
+  });
+  q('#rte_color').addEventListener('input', e => run(() => document.execCommand('foreColor', false, e.target.value)));
+  q('#rte_base').addEventListener('input', e => { introColor = e.target.value; ed.style.color = introColor; });
+  q('#rte_bg').addEventListener('input', e => { introBg = e.target.value; ed.style.background = introBg; });
+  ed.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
+
+  // Запазва се с общия бутон „Запази настройките“.
+  settingsForm.addEventListener('submit', async () => {
+    const body = { banner, footer_note: q('#sc_footer_note').value, intro_html: ed.innerHTML, intro_bg: introBg, intro_color: introColor };
+    try { apply((await post(body)).content); q('#sc_status').textContent = 'Текстът, банерът и надписът са запазени.'; }
+    catch (err) { q('#sc_status').textContent = err.message; }
+  });
+
   function apply(c) {
     if (c) {
       showEmail = !!Number(c.show_email); applyEmail();
+      introHtml = c.intro_html || ''; introBg = c.intro_bg || ''; introColor = c.intro_color || '';
       for (const k in targets) targets[k].textContent = c[k];
       banner = c.banner || '';
       img.src = banner || 'banner.jpg';
     }
+    paint(pub, introHtml, introBg, introColor); paint(ed, introHtml, introBg, introColor); syncPickers();
     for (const k in labels) q('#sc_' + k).value = targets[k].textContent;
     q('#sc_preview').hidden = !banner;
     if (banner) q('#sc_preview').src = banner;
@@ -68,13 +154,6 @@
       q('#sc_preview').src = banner; q('#sc_preview').hidden = false;
       q('#sc_status').textContent = 'Натисни „Запази“, за да се покаже на клиентите.';
     } catch { q('#sc_status').textContent = 'Снимката не може да се отвори. Избери JPG, PNG или WebP.'; }
-  });
-  panel.addEventListener('submit', async e => {
-    e.preventDefault();
-    const body = { banner };
-    for (const k in targets) body[k] = k in labels ? q('#sc_' + k).value : targets[k].textContent;
-    try { apply((await post(body)).content); q('#sc_status').textContent = 'Запазено за всички клиенти.'; }
-    catch (err) { q('#sc_status').textContent = err.message; }
   });
 
   // Стрелки за подредба под списъка с ястия.

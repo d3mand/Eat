@@ -59,8 +59,8 @@
 
 <section id="adminPage" class="admin-page hidden">
   <header class="admin-header"><div><h1>Администраторски панел</h1><p>Централно управление на менюто, добавките, цените и настройките за всички клиенти.</p></div><div class="admin-actions"><button class="secondary-btn" id="backToSite">Към формата за поръчки</button></div></header>
-  <nav class="admin-tabs"><button class="tab-btn active" data-tab="menu">Меню и ястия</button><button class="tab-btn" data-tab="settings">Настройки на формата</button><button class="tab-btn" data-tab="backup">Архив и възстановяване</button></nav>
-  <div id="adminMenuTab" class="admin-layout">
+  <nav class="admin-tabs"><a class="tab-link" href="admin-orders.php">Поръчки</a><button class="tab-btn active" data-tab="settings">Основни настройки</button><button class="tab-btn" data-tab="menu">Меню и ястия</button><button class="tab-btn" data-tab="backup">Архив и възстановяване</button></nav>
+  <div id="adminMenuTab" class="admin-layout hidden">
     <aside class="admin-card"><h2>Ястия</h2><button class="primary-btn full" id="addProduct">+ Добави ястие</button><div class="item-list" id="adminItemList"></div><p class="tiny">Избери ястие, за да редактираш информацията му.</p></aside>
     <section class="admin-card"><h2 id="editorHeading">Редакция на ястие</h2>
       <form id="productEditor">
@@ -81,13 +81,13 @@
       </form>
     </section>
   </div>
-  <section id="adminSettingsTab" class="admin-card settings-wrap hidden">
+  <section id="adminSettingsTab" class="admin-card settings-wrap">
     <h2>Основни настройки</h2>
     <form id="settingsForm">
-      <div class="field"><label for="settingTitle">Заглавие на формата</label><input id="settingTitle" required></div>
-      <div class="field"><label for="settingSubtitle">Подзаглавие</label><input id="settingSubtitle"></div>
-      <div class="field"><label for="settingDeadline">Информация за срок на поръчките</label><textarea id="settingDeadline"></textarea></div>
-      <div class="field"><label for="settingContact">Контактна информация</label><textarea id="settingContact"></textarea></div>
+      <div class="field" hidden><label for="settingTitle">Заглавие на формата</label><input id="settingTitle"></div>
+      <div class="field" hidden><label for="settingSubtitle">Подзаглавие</label><input id="settingSubtitle"></div>
+      <div class="field" hidden><label for="settingDeadline">Информация за срок на поръчките</label><textarea id="settingDeadline"></textarea></div>
+      <div class="field" hidden><label for="settingContact">Контактна информация</label><textarea id="settingContact"></textarea></div>
       <div class="field"><label for="settingPin">Нова парола за администратора</label><input id="settingPin" type="password" minlength="10" autocomplete="new-password" placeholder="Поне 10 символа; остави празно без промяна"></div>
       <button class="primary-btn" type="submit">Запази настройките</button><div class="status" id="settingsStatus" aria-live="polite"></div>
     </form>
@@ -199,7 +199,7 @@ $("printOrder").addEventListener("click",()=>window.print());
 function openLogin(){$("adminPin").value="";$("loginError").textContent="";$("loginDialog").showModal();}
 $("adminOpen").addEventListener("click",openLogin);$("cancelLogin").addEventListener("click",()=>$ ("loginDialog").close());
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter||$("loginForm").querySelector('button[type="submit"]');btn.disabled=true;try{const res=await fetch("api/admin-auth.php",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"login",password:$("adminPin").value})});const result=await readJson(res);adminCsrf=result.csrf;$("loginDialog").close();await fetchMenuState();renderHeader();renderMenu();showAdmin();}catch(err){$("loginError").textContent=err.message;}finally{btn.disabled=false;}});
-function showAdmin(){$("mainPage").classList.add("hidden");$("adminPage").classList.remove("hidden");renderAdminList();selectProduct(state.menu[0]?.id||null);showTab("menu");window.scrollTo(0,0);}
+function showAdmin(){$("mainPage").classList.add("hidden");$("adminPage").classList.remove("hidden");renderAdminList();selectProduct(state.menu[0]?.id||null);showTab("settings");window.scrollTo(0,0);}
 $("backToSite").addEventListener("click",()=>{$("adminPage").classList.add("hidden");$("mainPage").classList.remove("hidden");renderHeader();renderMenu();window.scrollTo(0,0);});
 function showTab(tab){document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));$("adminMenuTab").classList.toggle("hidden",tab!=="menu");$("adminSettingsTab").classList.toggle("hidden",tab!=="settings");$("adminBackupTab").classList.toggle("hidden",tab!=="backup");if(tab==="settings")fillSettings();}
 document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
