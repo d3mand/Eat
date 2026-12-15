@@ -11,7 +11,7 @@ body{font-family:Manrope,Arial,sans-serif;background:var(--cream)}
 .hero{background:none}.hero img{border-radius:0 0 28px 28px}
 .topbar{display:none}
 h1,h2,h3,.section-title,.intro h2,.panel-card h3{font-family:Cormorant,Georgia,serif!important;font-weight:600!important}
-.intro{background:var(--brand-dark);color:#f3f6ec;border:0;border-radius:22px;padding:15px 24px;margin:20px 0 30px;text-align:center}
+.intro{background:var(--brand-dark);color:#f3f6ec;border:0;border-radius:22px;padding:10px 24px 15px;margin:20px 0 30px;text-align:center}
 .intro h2{font-size:clamp(30px,4.4vw,46px);line-height:1.08}
 .intro p,.intro .contactline{color:#d5e2cd!important;font-size:14px}
 .intro .deadline{color:#fff!important}
@@ -35,7 +35,7 @@ h1,h2,h3,.section-title,.intro h2,.panel-card h3{font-family:Cormorant,Georgia,s
 .primary-btn{border-radius:99px}
 .product-photo:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--beet);outline-offset:2px}
 @media(max-width:860px){.layout{grid-template-columns:1fr}.order-panel{position:static}}
-@media(max-width:560px){.hero{margin:0 -10px}.hero img{border-radius:0 0 18px 18px}.intro{padding:11px 16px;border-radius:18px;margin-top:14px}.menu-grid{grid-template-columns:1fr}.section-title{font-size:36px}.product-top{display:flex}.product-photo{height:auto!important}}
+@media(max-width:560px){.hero{margin:0 -10px}.hero img{border-radius:0 0 18px 18px}.intro{padding:8px 16px 11px;border-radius:18px;margin-top:14px}.menu-grid{grid-template-columns:1fr}.section-title{font-size:36px}.product-top{display:flex}.product-photo{height:auto!important}}
 
 .tab-link{display:inline-block;padding:10px 16px;border-radius:99px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;border:1px solid var(--line)}
 .rte-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.rte-bar button,.rte-bar select{padding:6px 10px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:#fff}
@@ -43,6 +43,6 @@ h1,h2,h3,.section-title,.intro h2,.panel-card h3{font-family:Cormorant,Georgia,s
 #sc_intro{min-height:120px;outline:2px dashed transparent;outline-offset:3px;cursor:text}#sc_intro:focus{outline-color:var(--brand)}
 .field[hidden]{display:none!important}.rte-bar select{width:auto}
 
-@media(min-width:861px){.hero{margin:0}.hero img{width:1122px;max-width:100%;margin:0 auto}.intro{max-width:1122px;margin-left:auto;margin-right:auto}}
+@media(min-width:861px){.hero{margin:0}.hero img{width:100%;border-radius:22px}}
 .settings-wrap#adminSettingsTab{max-width:none}#settingsForm>.field:not(:first-child) input,#settingsForm>.field:not(:first-child) textarea{max-width:640px}
 .rte-bar button[aria-pressed=true]{background:var(--brand);color:#fff}

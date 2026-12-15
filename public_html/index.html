@@ -53,7 +53,7 @@
         </section>
       </aside>
     </div>
-    <footer class="footer"><span>Менюто и цените се управляват централно от администратора.</span><div><a class="admin-link" href="admin-orders.php">Поръчки</a><button class="admin-link" id="adminOpen">Администраторски панел</button></div></footer>
+    <footer class="footer"><span>Менюто и цените се управляват централно от администратора.</span><div><button class="admin-link" id="adminOpen">Администраторски панел</button></div></footer>
   </div>
 </main>
 
@@ -198,7 +198,7 @@ $("printOrder").addEventListener("click",()=>window.print());
 // Администрация: автентикацията и всички промени се изпълняват от сървъра.
 function openLogin(){$("adminPin").value="";$("loginError").textContent="";$("loginDialog").showModal();}
 $("adminOpen").addEventListener("click",openLogin);$("cancelLogin").addEventListener("click",()=>$ ("loginDialog").close());
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter||$("loginForm").querySelector('button[type="submit"]');btn.disabled=true;try{const res=await fetch("api/admin-auth.php",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"login",password:$("adminPin").value})});const result=await readJson(res);adminCsrf=result.csrf;$("loginDialog").close();await fetchMenuState();renderHeader();renderMenu();showAdmin();}catch(err){$("loginError").textContent=err.message;}finally{btn.disabled=false;}});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter||$("loginForm").querySelector('button[type="submit"]');btn.disabled=true;try{const res=await fetch("api/admin-auth.php",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"login",password:$("adminPin").value})});const result=await readJson(res);adminCsrf=result.csrf;$("loginDialog").close();await fetchMenuState();renderHeader();renderMenu();location.href=/[?&]admin=/.test(location.search)?location.href:"admin-orders.php";return;}catch(err){$("loginError").textContent=err.message;}finally{btn.disabled=false;}});
 function showAdmin(){$("mainPage").classList.add("hidden");$("adminPage").classList.remove("hidden");renderAdminList();selectProduct(state.menu[0]?.id||null);showTab("settings");window.scrollTo(0,0);}
 $("backToSite").addEventListener("click",()=>{$("adminPage").classList.add("hidden");$("mainPage").classList.remove("hidden");renderHeader();renderMenu();window.scrollTo(0,0);});
 function showTab(tab){document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));$("adminMenuTab").classList.toggle("hidden",tab!=="menu");$("adminSettingsTab").classList.toggle("hidden",tab!=="settings");$("adminBackupTab").classList.toggle("hidden",tab!=="backup");if(tab==="settings")fillSettings();}

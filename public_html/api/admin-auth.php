@@ -13,6 +13,10 @@ if ($action === 'logout') {
     $_SESSION=[]; session_regenerate_id(true); session_destroy();
     api_json(200,['success'=>true]);
 }
+if ($action === 'status') {
+    if (empty($_SESSION['authenticated']) || empty($_SESSION['csrf'])) api_json(401,['success'=>false]);
+    api_json(200,['success'=>true,'csrf'=>$_SESSION['csrf']]);
+}
 if ($action !== 'login') api_json(400,['success'=>false,'message'=>'Непозната операция.']);
 $now=time();
 $attempts=$_SESSION['login_attempts'] ?? [];
