@@ -80,6 +80,12 @@
     el.innerHTML = html || defaultIntro();
     el.style.background = bg || ''; el.style.color = color || '';
   }
+  // На страницата за клиентите се показва само запазеният текст; при празен текст рамката се скрива.
+  function paintPublic(html, bg, color) {
+    pub.innerHTML = html || '';
+    pub.style.background = bg || ''; pub.style.color = color || '';
+    try { localStorage.setItem('introCache', JSON.stringify({ html, bg, color })); } catch {}
+  }
   renderHeader = () => { document.title = state.settings.title; };
   const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
   function syncPickers() { q('#rte_bg').value = hex(introBg, '#234a2d'); q('#rte_base').value = hex(introColor, '#f3f6ec'); }
@@ -127,7 +133,7 @@
       banner = c.banner || '';
       img.src = banner || 'banner.jpg';
     }
-    paint(pub, introHtml, introBg, introColor); paint(ed, introHtml, introBg, introColor); syncPickers();
+    paintPublic(introHtml, introBg, introColor); paint(ed, introHtml, introBg, introColor); syncPickers();
     for (const k in labels) q('#sc_' + k).value = targets[k].textContent;
     q('#sc_preview').hidden = !banner;
     if (banner) q('#sc_preview').src = banner;
@@ -292,4 +298,12 @@
       adminCsrf = j.csrf;
       await fetchMenuState(); renderHeader(); renderMenu(); showAdmin(); showTab(tab);
     }).catch(() => {});
+})();
+
+// Телефон: само цифри и + # ( ) и интервал.
+(() => {
+  const phone = document.querySelector('#customerPhone');
+  const clean = () => { const v = phone.value.replace(/[^0-9+#() ]/g, ''); if (v !== phone.value) phone.value = v; };
+  phone.addEventListener('input', clean);
+  phone.addEventListener('beforeinput', e => { if (e.data && /[^0-9+#() ]/.test(e.data)) e.preventDefault(); });
 })();

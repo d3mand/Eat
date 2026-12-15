@@ -46,3 +46,5 @@ h1,h2,h3,.section-title,.intro h2,.panel-card h3{font-family:Cormorant,Georgia,s
 @media(min-width:861px){.hero{margin:0}.hero img{width:100%;border-radius:22px}}
 .settings-wrap#adminSettingsTab{max-width:none}#settingsForm>.field:not(:first-child) input,#settingsForm>.field:not(:first-child) textarea{max-width:640px}
 .rte-bar button[aria-pressed=true]{background:var(--brand);color:#fff}
+
+.intro:empty{display:none}

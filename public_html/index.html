@@ -23,12 +23,12 @@
   <div class="page">
     <header class="hero"><img id="heroImage" src="banner.jpg" alt="Eat to Heal"></header>
     <div class="topbar"></div>
-    <section class="intro">
-      <h2 id="pageTitle">Поръчка на храна — меню за вторник</h2>
+    <div id="legacyIntro" hidden><h2 id="pageTitle">Поръчка на храна — меню за вторник</h2>
       <p id="pageSubtitle">Свежо приготвена храна с подбрани съставки.</p>
       <p class="deadline" id="deadlineText">Поръчки се приемат до 16:00 ч. в предходния ден.</p>
-      <p class="contactline" id="contactText">За допълнителни въпроси използвайте контактите, посочени от организатора.</p>
-    </section>
+      <p class="contactline" id="contactText">За допълнителни въпроси използвайте контактите, посочени от организатора.</p></div>
+    <section class="intro"></section>
+    <script>try{var c=JSON.parse(localStorage.getItem("introCache")||"null");if(c&&c.html){var e=document.querySelector(".intro");e.innerHTML=c.html;e.style.background=c.bg||"";e.style.color=c.color||""}}catch(x){}</script>
     <div class="layout">
       <section>
         <h2 class="section-title">Меню</h2>
@@ -44,7 +44,7 @@
           <h3>Данни за поръчката</h3>
           <form id="orderForm">
             <div class="field"><label for="customerName">Име и фамилия *</label><input id="customerName" name="customerName" autocomplete="name" required placeholder="Вашето име"></div>
-            <div class="field"><label for="customerPhone">Телефон *</label><input id="customerPhone" name="customerPhone" autocomplete="tel" required placeholder="Телефон за връзка"></div><div class="field"><label for="customerAddress">Адрес за доставка *</label><input id="customerAddress" name="customerAddress" autocomplete="street-address" maxlength="300" required placeholder="Улица, номер, вход, етаж"></div>
+            <div class="field"><label for="customerPhone">Телефон *</label><input id="customerPhone" name="customerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" pattern="[0-9+#() ]+" title="Само цифри и знаците + # ( ) и интервал" required placeholder="Телефон за връзка"></div><div class="field"><label for="customerAddress">Адрес за доставка *</label><input id="customerAddress" name="customerAddress" autocomplete="street-address" maxlength="300" required placeholder="Улица, номер, вход, етаж"></div>
             <div class="field"><label for="customerEmail">Имейл (по желание)</label><input id="customerEmail" name="customerEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
             <div class="field"><label for="orderNotes">Коментар към поръчката</label><textarea id="orderNotes" name="orderNotes" placeholder="Допълнителни уточнения, алергени или предпочитания..."></textarea></div>
             <div class="hp-field" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div><button type="submit" class="primary-btn full">Изпрати поръчката</button>

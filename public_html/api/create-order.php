@@ -59,6 +59,7 @@ $customer=is_array($data['customer']??null)?$data['customer']:[];
 $name=clean_string($customer['name']??'',160); $phone=clean_string($customer['phone']??'',60); $email=clean_string($customer['email']??'',190);
 $address=clean_string($customer['address']??'',300);
     $notes=clean_string($data['notes']??'',4000); $items=$data['items']??null;
+if ($phone!=='' && !preg_match('/^[0-9+#() ]{1,30}$/',$phone)) api_json(422,['success'=>false,'message'=>'Телефонът може да съдържа само цифри и знаците + # ( ) и интервал.']);
 if ($name==='' || $phone==='' || $address==='') api_json(422,['success'=>false,'message'=>'Попълни име, телефон и адрес за доставка.']);
 if ($email!=='' && !filter_var($email,FILTER_VALIDATE_EMAIL)) api_json(422,['success'=>false,'message'=>'Имейл адресът не е валиден.']);
 if (!is_array($items) || count($items)<1 || count($items)>80) api_json(422,['success'=>false,'message'=>'Поръчката трябва да съдържа между 1 и 80 позиции.']);
