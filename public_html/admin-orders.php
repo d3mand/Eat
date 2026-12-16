@@ -37,13 +37,6 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         }
         $error='Невалидна парола.';
     }
-    elseif (!empty($_SESSION['authenticated']) && isset($_POST['reset_orders'])) {
-        // Изтрива всички поръчки и започва номерацията от № 1; изисква написване на ИЗТРИЙ.
-        if (trim((string)($_POST['confirm']??''))==='ИЗТРИЙ') {
-            try { $rp=db(); $rp->exec('DELETE FROM order_items'); $rp->exec('DELETE FROM orders'); $rp->exec('ALTER TABLE orders AUTO_INCREMENT = 1'); }
-            catch(Throwable $e){ error_log('Order reset failed: '.$e->getMessage()); $error='Поръчките не бяха изтрити.'; }
-        } else $error='За да изтриеш всички поръчки, напиши ИЗТРИЙ.';
-    }
     elseif (!empty($_SESSION['authenticated']) && isset($_POST['delete_order'])) {
         // Изтриват се само отказани поръчки; артикулите им се трият каскадно.
         try { db()->prepare("DELETE FROM orders WHERE id=? AND status='cancelled'")->execute([(int)$_POST['delete_order']]); }
@@ -139,8 +132,6 @@ $labels=['new'=>'Нова','accepted'=>'Приета','preparing'=>'Пригот
     </article>
   <?php endforeach; ?>
 <?php endif; ?>
-<details class="card" style="padding:14px;margin-top:24px"><summary><b>Изтриване на всички поръчки</b></summary>
-  <form method="post" style="margin-top:10px"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><p class="muted">Изтрива завинаги всички поръчки и започва номерацията отново от № 1. Напиши <b>ИЗТРИЙ</b>, за да потвърдиш.</p><input name="confirm" autocomplete="off" placeholder="ИЗТРИЙ" style="max-width:200px"> <button type="submit" name="reset_orders" value="1" style="background:#a33;color:#fff">Изтрий всички поръчки</button></form></details>
 </main>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>

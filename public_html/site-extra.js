@@ -355,3 +355,17 @@
   });
   setAddonRows([]);
 })();
+
+// Печат: само текстът на поръчката под „Поръчката е записана успешно“.
+document.addEventListener('click', e => {
+  if (!e.target.closest('#printOrder')) return;
+  e.stopImmediatePropagation();
+  document.querySelector('#printSheet')?.remove();
+  const sheet = document.createElement('pre');
+  sheet.id = 'printSheet';
+  sheet.textContent = document.querySelector('#orderText').textContent.split('\n\n').filter(p => !p.startsWith('Поръчката е записана')).join('\n\n');
+  document.body.append(sheet);
+  document.body.classList.add('printing-order');
+  window.print();
+}, true);
+addEventListener('afterprint', () => { document.body.classList.remove('printing-order'); document.querySelector('#printSheet')?.remove(); });

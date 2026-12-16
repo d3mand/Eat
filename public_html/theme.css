@@ -54,3 +54,6 @@ h1,h2,h3,.section-title,.intro h2,.panel-card h3{font-family:Cormorant,Georgia,s
 .addon-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,.8fr) auto auto auto;gap:8px;align-items:center;margin-bottom:8px}
 .addon-row .ar-on{display:flex;gap:4px;align-items:center;font-size:12px;white-space:nowrap}.addon-row button{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff}
 @media(max-width:700px){.addon-row{grid-template-columns:1fr 1fr}.addon-row .ar-name{grid-column:1/-1}}
+
+#printSheet{display:none}
+@media print{body.printing-order>*:not(#printSheet){display:none!important}body.printing-order{background:#fff}body.printing-order #printSheet{display:block;white-space:pre-wrap;font:15px/1.6 Manrope,Arial,sans-serif;color:#000;margin:0;padding:0}}
