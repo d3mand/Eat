@@ -17,6 +17,7 @@ if (!$pdo->query("SHOW COLUMNS FROM orders LIKE 'customer_address'")->fetch()) $
 if (!$pdo->query("SHOW COLUMNS FROM site_content LIKE 'show_email'")->fetch()) $pdo->exec('ALTER TABLE site_content ADD show_email TINYINT(1) NOT NULL DEFAULT 1');
 foreach (['intro_html'=>'MEDIUMTEXT NULL','intro_bg'=>'VARCHAR(9) NULL','intro_color'=>'VARCHAR(9) NULL'] as $col=>$type)
     if (!$pdo->query("SHOW COLUMNS FROM site_content LIKE '$col'")->fetch()) $pdo->exec("ALTER TABLE site_content ADD $col $type");
+if (!$pdo->query("SHOW COLUMNS FROM orders LIKE 'delivery_fee'")->fetch()) $pdo->exec('ALTER TABLE orders ADD delivery_fee DECIMAL(10,2) NOT NULL DEFAULT 0');
 $pass = (string)getenv('ADMIN_PASSWORD');
 if (strlen($pass) >= 10) {
     // INSERT IGNORE: паролата, сменена от админ панела, не се презаписва.

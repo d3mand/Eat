@@ -168,6 +168,7 @@ $("menuRoot").addEventListener("click",e=>{
   if(addonBtn){const id=addonBtn.dataset.id,aid=addonBtn.dataset.addonId,s=getSelection(id);s.addons[aid]=Math.max(0,Math.min(99,(parseInt(s.addons[aid]||0,10)||0)+Number(addonBtn.dataset.addonStep)));const input=$("addonqty-"+id+"-"+aid);if(input)input.value=s.addons[aid];renderSummary();return;}
   const btn=e.target.closest("button[data-step]");if(!btn)return;const id=btn.dataset.id,s=getSelection(id);s.qty=Math.max(0,Math.min(99,s.qty+Number(btn.dataset.step)));const input=$("qty-"+id);if(input)input.value=s.qty;renderSummary();
 });
+const DELIVERY_FEE=3,MIN_ORDER=10;
 function calculate(){
   const rows=[];let total=0;
   activeItems().forEach(p=>{const s=getSelection(p.id),qty=Math.max(0,Number(s.qty)||0);
@@ -175,14 +176,14 @@ function calculate(){
     (p.addons||[]).forEach(a=>{const addonQty=Math.max(0,Number(s.addons[a.id])||0);if(!addonQty)return;const unit=Number(a.price)||0,line=unit*addonQty;total+=line;rows.push({id:p.id,product_id:p.id,addon_id:a.id,name:a.label,parentName:p.name,qty:addonQty,unit,line,kind:"addon"});});
   });return {rows,total:Number(total.toFixed(2))};
 }
-function renderSummary(){const {rows,total}=calculate();$("grandTotal").textContent=euro(total);if(!rows.length){$("summaryRoot").innerHTML='<div class="summary-empty">Избери количество от менюто или от добавките, за да видиш поръчката си.</div>';return;}$("summaryRoot").innerHTML=rows.map(r=>`<div class="summary-row"><div>${esc(r.name)} × ${r.qty}${r.kind==="addon"?`<small>Добавка към: ${esc(r.parentName)}</small>`:""}</div><strong>${euro(r.line)}</strong></div>`).join("");}
+function renderSummary(){const {rows,total}=calculate();const fee=rows.length?DELIVERY_FEE:0;$("grandTotal").textContent=euro(total+fee);if(!rows.length){$("summaryRoot").innerHTML='<div class="summary-empty">Избери количество от менюто или от добавките, за да видиш поръчката си.</div>';return;}$("summaryRoot").innerHTML=rows.map(r=>`<div class="summary-row"><div>${esc(r.name)} × ${r.qty}${r.kind==="addon"?`<small>Добавка към: ${esc(r.parentName)}</small>`:""}</div><strong>${euro(r.line)}</strong></div>`).join("")+`<div class="summary-row"><div>Доставка за гр. София</div><strong>${euro(DELIVERY_FEE)}</strong></div>`+(total<MIN_ORDER?`<div class="summary-note" role="alert">Минималната сума за поръчка е ${euro(MIN_ORDER)} (без доставката). Добави още от менюто.</div>`:"");}
 function makeOrderTextFromServer(result){
-  const lines=[result.menu_title||state.settings.title,"",`Номер на поръчка: ${result.order_number}`,`Клиент: ${$("customerName").value.trim()}`,`Телефон: ${$("customerPhone").value.trim()}`,`Адрес: ${$("customerAddress").value.trim()}`];const email=$("customerEmail").value.trim();if(email)lines.push(`Имейл: ${email}`);lines.push("","ПОРЪЧКА");
+  const lines=[`Поръчка № ${result.order_id}`,"",`Номер на поръчка: ${result.order_number}`,`Клиент: ${$("customerName").value.trim()}`,`Телефон: ${$("customerPhone").value.trim()}`,`Адрес: ${$("customerAddress").value.trim()}`];const email=$("customerEmail").value.trim();if(email)lines.push(`Имейл: ${email}`);lines.push("","ПОРЪЧКА");
   (result.items||[]).forEach(r=>{const label=r.kind==="addon"?`${r.name} (добавка към ${r.parent_name})`:r.name;lines.push(`• ${label} — ${r.quantity} бр. × ${euro(r.unit_price)} = ${euro(r.line_total)}`);});
-  lines.push("",`ОБЩО: ${euro(result.total)}`);const notes=$("orderNotes").value.trim();if(notes)lines.push("",`Коментар: ${notes}`);return lines.join("\n");
+  lines.push("",`Доставка за гр. София: ${euro(result.delivery)}`,`ОБЩО: ${euro(result.total)}`);const notes=$("orderNotes").value.trim();if(notes)lines.push("",`Коментар: ${notes}`);return lines.join("\n");
 }
 $("orderForm").addEventListener("submit",async e=>{
-  e.preventDefault();const {rows}=calculate();if(!rows.length){toast("Добави поне едно ястие или добавка към поръчката.");return;}const form=$("orderForm");if(!form.reportValidity())return;
+  e.preventDefault();const {rows}=calculate();if(!rows.length){toast("Добави поне едно ястие или добавка към поръчката.");return;}if(calculate().total<MIN_ORDER){toast(`Минималната сума за поръчка е ${euro(MIN_ORDER)} (без доставката). Добави още от менюто.`);return;}const form=$("orderForm");if(!form.reportValidity())return;
   const submitButton=form.querySelector('button[type="submit"]'),originalLabel=submitButton.textContent;submitButton.disabled=true;submitButton.textContent="Изпращане…";
   const payload={customer:{name:$("customerName").value.trim(),phone:$("customerPhone").value.trim(),address:$("customerAddress").value.trim(),email:$("customerEmail").value.trim()},notes:$("orderNotes").value.trim(),website:$("website").value,items:rows.map(r=>({product_id:r.product_id,kind:r.kind,addon_id:r.addon_id||null,quantity:r.qty,expected_unit_price:r.unit}))};
   try{

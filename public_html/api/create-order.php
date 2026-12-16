@@ -92,11 +92,16 @@ try {
         $cleanItems[]=['product_id'=>$productId,'kind'=>$kind,'name'=>$itemName,'parent_name'=>$parentName,'quantity'=>(int)$qty,'unit_price'=>round($unit,2),'line_total'=>$line];
     }
     if ($calculatedTotal<=0 || $calculatedTotal>100000) api_json(422,['success'=>false,'message'=>'Общата сума на поръчката е невалидна.']);
+    // Минимална сума (само ястия и добавки, без доставката) и фиксирана доставка за гр. София.
+    $subtotal=round($calculatedTotal,2);
+    if ($subtotal < 10.00) api_json(422,['success'=>false,'message'=>'Минималната сума за поръчка е 10,00 € (без доставката). Добави още от менюто.']);
+    $deliveryFee=3.00;
+    $calculatedTotal=round($subtotal+$deliveryFee,2);
     $menuTitle=(string)($pdo->query('SELECT title FROM menu_settings WHERE id=1')->fetchColumn() ?: 'Поръчка от сайта');
     $orderNumber='ETH-'.date('Ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
     $pdo->beginTransaction();
-    $insert=$pdo->prepare("INSERT INTO orders (order_number,customer_name,customer_phone,customer_address,customer_email,notes,menu_title,total,status,email_status) VALUES (?,?,?,?,?,?,?,?,'new','pending')");
-    $insert->execute([$orderNumber,$name,$phone,$address,$email?:null,$notes?:null,$menuTitle,$calculatedTotal]);
+    $insert=$pdo->prepare("INSERT INTO orders (order_number,customer_name,customer_phone,customer_address,customer_email,notes,menu_title,delivery_fee,total,status,email_status) VALUES (?,?,?,?,?,?,?,?,?,'new','pending')");
+    $insert->execute([$orderNumber,$name,$phone,$address,$email?:null,$notes?:null,$menuTitle,$deliveryFee,$calculatedTotal]);
     $orderId=(int)$pdo->lastInsertId();
     $lineInsert=$pdo->prepare('INSERT INTO order_items (order_id,product_id,item_kind,item_name,parent_name,quantity,unit_price,line_total) VALUES (?,?,?,?,?,?,?,?)');
     foreach ($cleanItems as $line) $lineInsert->execute([$orderId,$line['product_id'],$line['kind'],$line['name'],$line['parent_name']?:null,$line['quantity'],$line['unit_price'],$line['line_total']]);
@@ -111,7 +116,7 @@ try {
             $label=$line['kind']==='addon'?$line['name'].' (добавка към '.$line['parent_name'].')':$line['name'];
             $mailLines[]='- '.$label.' — '.$line['quantity'].' бр. × '.number_format($line['unit_price'],2,',','').' € = '.number_format($line['line_total'],2,',','').' €';
         }
-        $mailLines[]=''; $mailLines[]='ОБЩО: '.number_format($calculatedTotal,2,',','').' €';
+        $mailLines[]=''; $mailLines[]='Доставка за гр. София: '.number_format($deliveryFee,2,',','').' €'; $mailLines[]='ОБЩО: '.number_format($calculatedTotal,2,',','').' €';
         if ($notes!=='') { $mailLines[]=''; $mailLines[]='Коментар: '.$notes; }
         $scheme=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https://':'http://';
         $mailLines[]=''; $mailLines[]='Административен панел: '.$scheme.($_SERVER['HTTP_HOST']??'').'/admin-orders.php';
@@ -124,7 +129,7 @@ try {
         $pdo->prepare("UPDATE orders SET email_status='failed',email_error=? WHERE id=?")->execute([$mailError,$orderId]);
         error_log('Order email failed for '.$orderNumber.': '.$mailError);
     }
-    api_json(201,['success'=>true,'order_number'=>$orderNumber,'email_sent'=>$mailSent,'total'=>$calculatedTotal,'items'=>$cleanItems,'menu_title'=>$menuTitle,'message'=>$mailSent?'Поръчката е записана и известието е изпратено.':'Поръчката е записана, но имейлът не беше изпратен.']);
+    api_json(201,['success'=>true,'order_number'=>$orderNumber,'email_sent'=>$mailSent,'order_id'=>$orderId,'delivery'=>$deliveryFee,'total'=>$calculatedTotal,'items'=>$cleanItems,'menu_title'=>$menuTitle,'message'=>$mailSent?'Поръчката е записана и известието е изпратено.':'Поръчката е записана, но имейлът не беше изпратен.']);
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) $pdo->rollBack();
     error_log('Order save failed: '.$e->getMessage());
