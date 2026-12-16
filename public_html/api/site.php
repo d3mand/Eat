@@ -69,12 +69,13 @@ try {
             $banner = is_string($data['banner'] ?? null) ? $data['banner'] : '';
             if ($banner !== '' && (strlen($banner) > 4200000 || !preg_match('~^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$~', $banner)))
                 api_json(422, ['success'=>false,'message'=>'Невалидна или прекалено голяма снимка.']);
-            $st = $pdo->prepare("INSERT INTO site_content (id,eyebrow,heading,intro,footer_note,banner,intro_html,intro_bg,intro_color) VALUES (1,'','','',?,?,?,?,?) ON DUPLICATE KEY UPDATE footer_note=VALUES(footer_note), banner=VALUES(banner), intro_html=VALUES(intro_html), intro_bg=VALUES(intro_bg), intro_color=VALUES(intro_color)");
+            $st = $pdo->prepare("INSERT INTO site_content (id,eyebrow,heading,intro,footer_note,banner,intro_html,intro_bg,intro_color,delivery_fee,min_order) VALUES (1,'','','',?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE footer_note=VALUES(footer_note), banner=VALUES(banner), intro_html=VALUES(intro_html), intro_bg=VALUES(intro_bg), intro_color=VALUES(intro_color), delivery_fee=VALUES(delivery_fee), min_order=VALUES(min_order)");
+            $money = static fn($v) => is_numeric($v) && $v >= 0 && $v <= 1000 ? round((float)$v, 2) : null;
             $hex = static fn($v) => is_string($v) && preg_match('~^#[0-9a-fA-F]{6}$~', $v) ? $v : null;
-            $st->execute([clean_string($data['footer_note'] ?? '',600), $banner, clean_rich_html((string)($data['intro_html'] ?? '')) ?: null, $hex($data['intro_bg'] ?? null), $hex($data['intro_color'] ?? null)]);
+            $st->execute([clean_string($data['footer_note'] ?? '',600), $banner, clean_rich_html((string)($data['intro_html'] ?? '')) ?: null, $hex($data['intro_bg'] ?? null), $hex($data['intro_color'] ?? null), $money($data['delivery_fee'] ?? null), $money($data['min_order'] ?? null)]);
         }
     } elseif ($method !== 'GET') api_json(405, ['success'=>false,'message'=>'Методът не е разрешен.']);
-    $row = $pdo->query('SELECT footer_note,banner,show_email,intro_html,intro_bg,intro_color FROM site_content WHERE id=1')->fetch();
+    $row = $pdo->query('SELECT footer_note,banner,show_email,intro_html,intro_bg,intro_color,delivery_fee,min_order FROM site_content WHERE id=1')->fetch();
     api_json(200, ['success'=>true,'content'=>$row ?: null]);
 } catch (Throwable $e) {
     error_log('Site content error: '.$e->getMessage());

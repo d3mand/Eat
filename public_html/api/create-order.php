@@ -69,7 +69,7 @@ try {
     // The database is the sole source of truth for menu labels and prices.
     $cleanItems=[]; $calculatedTotal=0.0;
     $productQuery=$pdo->prepare('SELECT id,name,price FROM menu_products WHERE id=? AND active=1');
-    $addonQuery=$pdo->prepare('SELECT a.id,a.label,a.price,p.id AS product_id,p.name AS parent_name FROM menu_addons a INNER JOIN menu_products p ON p.id=a.product_id WHERE a.id=? AND a.product_id=? AND p.active=1');
+    $addonQuery=$pdo->prepare('SELECT a.id,a.label,a.price,p.id AS product_id,p.name AS parent_name FROM menu_addons a INNER JOIN menu_products p ON p.id=a.product_id WHERE a.id=? AND a.product_id=? AND p.active=1 AND a.enabled=1');
     foreach ($items as $item) {
         if (!is_array($item)) api_json(422,['success'=>false,'message'=>'Невалидна позиция в поръчката.']);
         $productId=clean_string($item['product_id']??'',100); $kind=(string)($item['kind']??'');
@@ -93,9 +93,11 @@ try {
     }
     if ($calculatedTotal<=0 || $calculatedTotal>100000) api_json(422,['success'=>false,'message'=>'Общата сума на поръчката е невалидна.']);
     // Минимална сума (само ястия и добавки, без доставката) и фиксирана доставка за гр. София.
+    $cfg=$pdo->query('SELECT delivery_fee,min_order FROM site_content WHERE id=1')->fetch() ?: [];
+    $minOrder=isset($cfg['min_order']) ? (float)$cfg['min_order'] : 10.00;
+    $deliveryFee=isset($cfg['delivery_fee']) ? (float)$cfg['delivery_fee'] : 3.00;
     $subtotal=round($calculatedTotal,2);
-    if ($subtotal < 10.00) api_json(422,['success'=>false,'message'=>'Минималната сума за поръчка е 10,00 € (без доставката). Добави още от менюто.']);
-    $deliveryFee=3.00;
+    if ($subtotal < $minOrder) api_json(422,['success'=>false,'message'=>'Минималната сума за поръчка е '.number_format($minOrder,2,',','').' € (без доставката). Добави още от менюто.']);
     $calculatedTotal=round($subtotal+$deliveryFee,2);
     $menuTitle=(string)($pdo->query('SELECT title FROM menu_settings WHERE id=1')->fetchColumn() ?: 'Поръчка от сайта');
     $orderNumber='ETH-'.date('Ymd').'-'.strtoupper(bin2hex(random_bytes(3)));

@@ -29,8 +29,8 @@ try {
             $upsert=$pdo->prepare('INSERT INTO menu_products (id,name,weight,price,category,description,image,active,sort_order) VALUES (?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE name=VALUES(name),weight=VALUES(weight),price=VALUES(price),category=VALUES(category),description=VALUES(description),image=VALUES(image),active=VALUES(active)');
             $upsert->execute([$clean['id'],$clean['name'],$clean['weight'],$clean['price'],$clean['category'],$clean['description'],$clean['image'],(int)$clean['active'],$sortOrder]);
             $pdo->prepare('DELETE FROM menu_addons WHERE product_id=?')->execute([$clean['id']]);
-            $addonInsert=$pdo->prepare('INSERT INTO menu_addons (id,product_id,label,price,sort_order) VALUES (?,?,?,?,?)');
-            foreach ($clean['addons'] as $a) $addonInsert->execute([$a['id'],$clean['id'],$a['label'],$a['price'],$a['sort_order']]);
+            $addonInsert=$pdo->prepare('INSERT INTO menu_addons (id,product_id,label,amount,enabled,price,sort_order) VALUES (?,?,?,?,?,?,?)');
+            foreach ($clean['addons'] as $a) $addonInsert->execute([$a['id'],$clean['id'],$a['label'],$a['amount']??'',(int)($a['enabled']??true),$a['price'],$a['sort_order']]);
             $pdo->commit();
         } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
     } elseif ($action==='delete_product') {

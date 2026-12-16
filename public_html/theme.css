@@ -50,3 +50,7 @@ h1,h2,h3,.section-title,.intro h2,.panel-card h3{font-family:Cormorant,Georgia,s
 .intro:empty{display:none}
 
 .summary-note{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fdecea;color:#8a1c12;font-size:13px;font-weight:700}
+
+.addon-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,.8fr) auto auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.addon-row .ar-on{display:flex;gap:4px;align-items:center;font-size:12px;white-space:nowrap}.addon-row button{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff}
+@media(max-width:700px){.addon-row{grid-template-columns:1fr 1fr}.addon-row .ar-name{grid-column:1/-1}}

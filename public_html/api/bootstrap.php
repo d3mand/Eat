@@ -80,7 +80,7 @@ function normalize_menu_payload(array $state): array {
             $label = clean_string($a['label'] ?? '', 220);
             $aPrice = filter_var($a['price'] ?? null, FILTER_VALIDATE_FLOAT);
             if ($label === '' || $aPrice === false || $aPrice < 0 || $aPrice > 50000) throw new InvalidArgumentException('Провери име и цена на добавка към „'.$name.'“.');
-            $addons[] = ['id'=>$aid,'label'=>$label,'price'=>round((float)$aPrice,2),'sort_order'=>$ai];
+            $addons[] = ['id'=>$aid,'label'=>$label,'amount'=>clean_string($a['amount'] ?? '', 60),'enabled'=>!array_key_exists('enabled',$a) || !empty($a['enabled']),'price'=>round((float)$aPrice,2),'sort_order'=>$ai];
         }
         $normalized[] = [
             'id'=>$id, 'name'=>$name, 'weight'=>clean_string($p['weight'] ?? '',100),
@@ -116,10 +116,10 @@ function save_menu_state(PDO $pdo, array $state): void {
         $st->execute([$s['title'],$s['subtitle'],$s['deadline'],$s['contact']]);
         $pdo->exec('DELETE FROM menu_products');
         $productInsert = $pdo->prepare('INSERT INTO menu_products (id,name,weight,price,category,description,image,active,sort_order) VALUES (?,?,?,?,?,?,?,?,?)');
-        $addonInsert = $pdo->prepare('INSERT INTO menu_addons (id,product_id,label,price,sort_order) VALUES (?,?,?,?,?)');
+        $addonInsert = $pdo->prepare('INSERT INTO menu_addons (id,product_id,label,amount,enabled,price,sort_order) VALUES (?,?,?,?,?,?,?)');
         foreach ($data['menu'] as $p) {
             $productInsert->execute([$p['id'],$p['name'],$p['weight'],$p['price'],$p['category'],$p['description'],$p['image'],(int)$p['active'],$p['sort_order']]);
-            foreach ($p['addons'] as $a) $addonInsert->execute([$a['id'],$p['id'],$a['label'],$a['price'],$a['sort_order']]);
+            foreach ($p['addons'] as $a) $addonInsert->execute([$a['id'],$p['id'],$a['label'],$a['amount']??'',(int)($a['enabled']??true),$a['price'],$a['sort_order']]);
         }
         $pdo->commit();
     } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
@@ -135,9 +135,9 @@ function load_menu_state(PDO $pdo): array {
         $settingsRow = $pdo->query('SELECT title,subtitle,deadline,contact FROM menu_settings WHERE id=1')->fetch();
     }
     $products = $pdo->query('SELECT id,name,weight,price,category,description,image,active FROM menu_products ORDER BY sort_order ASC, name ASC')->fetchAll();
-    $addonRows = $pdo->query('SELECT id,product_id,label,price FROM menu_addons ORDER BY sort_order ASC,label ASC')->fetchAll();
+    $addonRows = $pdo->query('SELECT id,product_id,label,amount,enabled,price FROM menu_addons ORDER BY sort_order ASC,label ASC')->fetchAll();
     $addonsByProduct = [];
-    foreach ($addonRows as $a) $addonsByProduct[$a['product_id']][] = ['id'=>$a['id'],'label'=>$a['label'],'price'=>(float)$a['price']];
+    foreach ($addonRows as $a) $addonsByProduct[$a['product_id']][] = ['id'=>$a['id'],'label'=>$a['label'],'amount'=>(string)$a['amount'],'enabled'=>(bool)$a['enabled'],'price'=>(float)$a['price']];
     $menu = [];
     foreach ($products as $p) $menu[] = [
         'id'=>$p['id'],'name'=>$p['name'],'weight'=>$p['weight'] ?? '', 'price'=>(float)$p['price'],

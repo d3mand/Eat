@@ -18,6 +18,10 @@ if (!$pdo->query("SHOW COLUMNS FROM site_content LIKE 'show_email'")->fetch()) $
 foreach (['intro_html'=>'MEDIUMTEXT NULL','intro_bg'=>'VARCHAR(9) NULL','intro_color'=>'VARCHAR(9) NULL'] as $col=>$type)
     if (!$pdo->query("SHOW COLUMNS FROM site_content LIKE '$col'")->fetch()) $pdo->exec("ALTER TABLE site_content ADD $col $type");
 if (!$pdo->query("SHOW COLUMNS FROM orders LIKE 'delivery_fee'")->fetch()) $pdo->exec('ALTER TABLE orders ADD delivery_fee DECIMAL(10,2) NOT NULL DEFAULT 0');
+foreach (['delivery_fee'=>'DECIMAL(8,2) NULL','min_order'=>'DECIMAL(8,2) NULL'] as $col=>$type)
+    if (!$pdo->query("SHOW COLUMNS FROM site_content LIKE '$col'")->fetch()) $pdo->exec("ALTER TABLE site_content ADD $col $type");
+foreach (['amount'=>"VARCHAR(60) NOT NULL DEFAULT ''",'enabled'=>'TINYINT(1) NOT NULL DEFAULT 1'] as $col=>$type)
+    if (!$pdo->query("SHOW COLUMNS FROM menu_addons LIKE '$col'")->fetch()) $pdo->exec("ALTER TABLE menu_addons ADD $col $type");
 $pass = (string)getenv('ADMIN_PASSWORD');
 if (strlen($pass) >= 10) {
     // INSERT IGNORE: паролата, сменена от админ панела, не се презаписва.

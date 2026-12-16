@@ -24,6 +24,8 @@
     '<div class="rte-bar"><span class="tiny">Преглед като на:</span><button type="button" data-view="1164" aria-pressed="true">Компютър</button><button type="button" data-view="354" aria-pressed="false">Телефон</button></div>' +
     '<div id="sc_wrap" style="overflow:hidden;margin:0 auto"><div id="sc_intro" class="intro" contenteditable="true" role="textbox" aria-multiline="true" style="margin:0;transform-origin:0 0"></div></div></div>' +
     '<div class="field"><label for="sc_file">Снимка за банера (широка, хоризонтална)</label><input id="sc_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="sc_preview" alt="Преглед на банера" style="width:100%;max-height:180px;object-fit:cover;margin-top:8px" hidden></div>' +
+    '<div class="field"><label for="sc_delivery">Доставка за гр. София (€)</label><input id="sc_delivery" type="number" min="0" max="1000" step="0.01" inputmode="decimal"></div>' +
+    '<div class="field"><label for="sc_min">Минимална сума за поръчка (€, без доставката)</label><input id="sc_min" type="number" min="0" max="1000" step="0.01" inputmode="decimal"></div>' +
     Object.entries(labels).map(([k, t]) => `<div class="field"><label for="sc_${k}">${t}</label><input id="sc_${k}" maxlength="600"></div>`).join('') +
     '<button type="button" id="sc_email" style="display:block;margin-bottom:14px"></button><div class="status" id="sc_status" aria-live="polite"></div>';
   const settingsForm = q('#settingsForm');
@@ -120,7 +122,7 @@
 
   // Запазва се с общия бутон „Запази настройките“.
   settingsForm.addEventListener('submit', async () => {
-    const body = { banner, footer_note: q('#sc_footer_note').value, intro_html: ed.innerHTML, intro_bg: introBg, intro_color: introColor };
+    const body = { banner, delivery_fee: q('#sc_delivery').value, min_order: q('#sc_min').value, footer_note: q('#sc_footer_note').value, intro_html: ed.innerHTML, intro_bg: introBg, intro_color: introColor };
     try { apply((await post(body)).content); q('#sc_status').textContent = 'Текстът, банерът и надписът са запазени.'; }
     catch (err) { q('#sc_status').textContent = err.message; }
   });
@@ -128,12 +130,16 @@
   function apply(c) {
     if (c) {
       showEmail = !!Number(c.show_email); applyEmail();
+      if (c.delivery_fee !== null && c.delivery_fee !== undefined) DELIVERY_FEE = Number(c.delivery_fee);
+      if (c.min_order !== null && c.min_order !== undefined) MIN_ORDER = Number(c.min_order);
+      renderSummary();
       introHtml = c.intro_html || ''; introBg = c.intro_bg || ''; introColor = c.intro_color || '';
       for (const k in targets) targets[k].textContent = c[k];
       banner = c.banner || '';
       img.src = banner || 'banner.jpg';
     }
     paintPublic(introHtml, introBg, introColor); paint(ed, introHtml, introBg, introColor); syncPickers();
+    q('#sc_delivery').value = DELIVERY_FEE; q('#sc_min').value = MIN_ORDER;
     for (const k in labels) q('#sc_' + k).value = targets[k].textContent;
     q('#sc_preview').hidden = !banner;
     if (banner) q('#sc_preview').src = banner;
@@ -306,4 +312,46 @@
   const clean = () => { const v = phone.value.replace(/[^0-9+#() ]/g, ''); if (v !== phone.value) phone.value = v; };
   phone.addEventListener('input', clean);
   phone.addEventListener('beforeinput', e => { if (e.data && /[^0-9+#() ]/.test(e.data)) e.preventDefault(); });
+})();
+
+// Добавки: редове с три полета (име, грамаж/количество, цена) + отметка „Показвай“.
+(() => {
+  const root = document.querySelector('#addonRows');
+  function row(a = {}) {
+    const d = document.createElement('div');
+    d.className = 'addon-row'; d.dataset.id = a.id || '';
+    d.innerHTML = '<input class="ar-name" placeholder="Име на добавката" maxlength="220" aria-label="Име на добавката">' +
+      '<input class="ar-amount" placeholder="Грамаж / количество" maxlength="60" aria-label="Грамаж или количество">' +
+      '<input class="ar-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена в €" aria-label="Цена в евро">' +
+      '<label class="ar-on"><input type="checkbox" class="ar-enabled"> Показвай</label>' +
+      '<button type="button" class="ar-add" title="Добави ред" aria-label="Добави ред">+</button>' +
+      '<button type="button" class="ar-del" title="Изтрий реда" aria-label="Изтрий реда">🗑</button>';
+    d.querySelector('.ar-name').value = a.label || '';
+    d.querySelector('.ar-amount').value = a.amount || '';
+    d.querySelector('.ar-price').value = a.price === undefined ? '' : Number(a.price).toFixed(2);
+    d.querySelector('.ar-enabled').checked = a.enabled !== false;
+    return d;
+  }
+  window.setAddonRows = list => {
+    root.replaceChildren(...(list.length ? list : [{}]).map(row));
+  };
+  window.readAddonRows = () => [...root.children].map(r => ({
+    id: r.dataset.id || makeId('addon'),
+    label: r.querySelector('.ar-name').value.trim(),
+    amount: r.querySelector('.ar-amount').value.trim(),
+    priceText: r.querySelector('.ar-price').value.trim(),
+    enabled: r.querySelector('.ar-enabled').checked
+  })).filter(a => a.label || a.amount || a.priceText).map(a => {
+    const price = Number(a.priceText.replace(',', '.'));
+    if (!a.label) throw new Error('Въведи име на добавката.');
+    if (a.priceText === '' || !Number.isFinite(price) || price < 0) throw new Error(`Въведи цена за добавка „${a.label}“.`);
+    return { id: a.id, label: a.label, amount: a.amount, price: Number(price.toFixed(2)), enabled: a.enabled };
+  });
+  root.addEventListener('click', e => {
+    const r = e.target.closest('.addon-row');
+    if (!r) return;
+    if (e.target.closest('.ar-add')) { const n = row(); r.after(n); n.querySelector('.ar-name').focus(); }
+    if (e.target.closest('.ar-del')) { r.remove(); if (!root.children.length) root.append(row()); }
+  });
+  setAddonRows([]);
 })();
