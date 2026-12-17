@@ -18,9 +18,9 @@
     '<select id="rte_font" aria-label="Шрифт"><option value="">Шрифт</option>' + FONTS.map(f => `<option>${f}</option>`).join('') + '</select>' +
     '<select id="rte_size" aria-label="Големина"><option value="">Размер</option>' + SIZES.map(n => `<option value="${n}">${n}</option>`).join('') + '</select>' +
     '<button type="button" data-cmd="justifyLeft" title="Наляво">⬅</button><button type="button" data-cmd="justifyCenter" title="В центъра">↔</button><button type="button" data-cmd="justifyRight" title="Надясно">➡</button>' +
-    '<label>Цвят на текста <input type="color" id="rte_color" value="#ffffff"></label>' +
-    '<label>Основен цвят <input type="color" id="rte_base" value="#f3f6ec"></label>' +
-    '<label>Фон на полето <input type="color" id="rte_bg" value="#234a2d"></label></div>' +
+    '<label>Цвят на текста <input type="color" id="rte_color" value="#202124"></label>' +
+    '<label>Основен цвят <input type="color" id="rte_base" value="#202124"></label>' +
+    '<label>Фон на полето <input type="color" id="rte_bg" value="#ffffff"></label></div>' +
     '<div class="rte-bar"><span class="tiny">Преглед като на:</span><button type="button" data-view="1164" aria-pressed="true">Компютър</button><button type="button" data-view="354" aria-pressed="false">Телефон</button></div>' +
     '<div id="sc_wrap" style="overflow:hidden;margin:0 auto"><div id="sc_intro" class="intro" contenteditable="true" role="textbox" aria-multiline="true" style="margin:0;transform-origin:0 0"></div></div></div>' +
     '<div class="field"><label for="sc_file">Снимка за банера (широка, хоризонтална)</label><input id="sc_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="sc_preview" alt="Преглед на банера" style="width:100%;max-height:180px;object-fit:cover;margin-top:8px" hidden></div>' +
@@ -90,7 +90,7 @@
   }
   renderHeader = () => { document.title = state.settings.title; };
   const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
-  function syncPickers() { q('#rte_bg').value = hex(introBg, '#234a2d'); q('#rte_base').value = hex(introColor, '#f3f6ec'); }
+  function syncPickers() { q('#rte_bg').value = hex(introBg, '#ffffff'); q('#rte_base').value = hex(introColor, '#202124'); }
 
   let range = null;
   document.addEventListener('selectionchange', () => {

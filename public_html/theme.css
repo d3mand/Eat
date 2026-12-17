@@ -57,3 +57,11 @@ h1,h2,h3,.section-title,.intro h2,.panel-card h3{font-family:Cormorant,Georgia,s
 
 #printSheet{display:none}
 @media print{body.printing-order>*:not(#printSheet){display:none!important}body.printing-order{background:#fff}body.printing-order #printSheet{display:block;white-space:pre-wrap;font:15px/1.6 Manrope,Arial,sans-serif;color:#000;margin:0;padding:0}}
+
+/* Фонови цветове: прасковен фон, бели карти, ръждив акцент */
+:root{--ink:#202124;--muted:#5f6368;--brand:#a83d07;--brand-dark:#8a330b;--cream:#f7ece7;--line:#e4d8d3;--card:#fff;--soft:#fdf8f6;--shadow:0 1px 4px rgba(90,40,15,.08)}
+.intro{background:#fff;color:var(--ink);border:1px solid var(--line);border-top:10px solid var(--brand);border-radius:12px;text-align:left}
+.section-title{color:var(--ink)}
+.qty-stepper button{background:var(--cream)}
+.primary-btn{background:var(--brand)}
+.tab-btn.active{background:var(--brand);border-color:var(--brand)}
