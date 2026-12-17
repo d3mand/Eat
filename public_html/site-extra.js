@@ -6,7 +6,9 @@
   const img = q('#heroImage');
   const email = q('#customerEmail');
   let showEmail = true;
-  let banner = '';
+  let banner = '', bannerKnown = false;
+  const bannerFallback = () => { if (bannerKnown && !img.dataset.fb) { img.dataset.fb = '1'; img.src = banner || 'banner.jpg'; } };
+  img.addEventListener('error', bannerFallback);
 
   const FONTS = ['Manrope', 'Cormorant', 'Arial', 'Georgia', 'Times New Roman', 'Verdana', 'Courier New'];
   const SIZES = [12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 60];
@@ -135,7 +137,8 @@
       renderSummary();
       introHtml = c.intro_html || ''; introBg = c.intro_bg || ''; introColor = c.intro_color || '';
       for (const k in targets) targets[k].textContent = c[k];
-      banner = c.banner || '';
+      banner = c.banner || ''; bannerKnown = true;
+      if (img.complete && !img.naturalWidth) bannerFallback();
       
     }
     paintPublic(introHtml, introBg, introColor); paint(ed, introHtml, introBg, introColor); syncPickers();

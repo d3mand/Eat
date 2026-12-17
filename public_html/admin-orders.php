@@ -103,6 +103,8 @@ $labels=['new'=>'Нова','accepted'=>'Приета','preparing'=>'Пригот
 .tab-link{display:inline-block;border:1px solid #e4d8d3;border-radius:8px;background:#fff;padding:9px 14px;color:#62584f;font:inherit;text-decoration:none;cursor:pointer}
 .admin-tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid #e4d8d3;padding-bottom:10px;flex-wrap:wrap}
 .admin-tabs .tab-link.active{background:#a83d07;color:#fff;border-color:#a83d07}
+.filter-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:110px;height:40px;padding:0 18px;border-radius:8px;border:1px solid #e4d8d3;background:#fff;color:#62584f;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.filter-btn.go{background:#a83d07;border-color:#a83d07;color:#fff}
 </style></head><body><main class="wrap">
 <?php if (!$authenticated): ?>
   <div class="card login"><h1 style="font:500 27px Georgia,serif;margin:0 0 6px">Администрация на поръчките</h1><p class="muted">Въведи администраторската парола, зададена в private/config.php.</p>
@@ -111,13 +113,13 @@ $labels=['new'=>'Нова','accepted'=>'Приета','preparing'=>'Пригот
   <form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><div class="field"><label for="password">Парола</label><input id="password" name="password" type="password" required autocomplete="current-password"></div><button type="submit">Вход</button></form>
   <p class="muted"><a href="index.html">Обратно към поръчките</a></p></div>
 <?php else: ?>
-  <header class="top"><div><h1>Администраторски панел</h1><p>Централно управление на менюто, добавките, цените и настройките за всички клиенти.</p></div><div class="actions"><a class="tab-link" href="index.html">Към формата за поръчки</a><form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><button class="tab-link" name="logout" value="1" type="submit">Изход</button></form></div></header>
+  <header class="top"><div><h1>Администраторски панел</h1><p>Централно управление на менюто, добавките, цените и настройките за всички клиенти.</p></div><div class="actions"><a class="tab-link" href="index.html">Към формата за поръчки</a></div></header>
   <nav class="admin-tabs"><a class="tab-link active" href="admin-orders.php">Поръчки</a><a class="tab-link" href="index.html?admin=menu">Меню и ястия</a><a class="tab-link" href="index.html?admin=settings">Основни настройки</a></nav>
   <?php if ($error): ?><div class="error"><?=h($error)?></div><?php endif; ?>
   <form method="get" class="card" style="padding:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:end">
     <label>От дата<br><input type="date" name="from" value="<?=h($from?->format('Y-m-d')??'')?>"></label>
     <label>До дата<br><input type="date" name="to" value="<?=h($to?->format('Y-m-d')??'')?>"></label>
-    <button type="submit">Покажи</button><a class="btn secondary" href="admin-orders.php">Изчисти</a>
+    <button type="submit" class="filter-btn go">Покажи</button><a class="filter-btn" href="admin-orders.php">Изчисти</a>
   </form>
   <?php if ($filtered): ?><details class="card" style="padding:14px;margin-bottom:14px" open><summary><b>Общо поръчани за периода</b> (без отказаните)</summary>
     <table style="width:100%;border-collapse:collapse;margin-top:8px"><?php foreach($totals as [$name,$qty]): ?><tr style="border-top:1px solid var(--line)"><td style="padding:6px 0"><?=h($name)?></td><td style="text-align:right"><b><?=$qty?></b> бр.</td></tr><?php endforeach; ?></table>
