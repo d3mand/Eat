@@ -123,7 +123,7 @@
   // Запазва се с общия бутон „Запази настройките“.
   settingsForm.addEventListener('submit', async () => {
     const body = { banner, delivery_fee: q('#sc_delivery').value, min_order: q('#sc_min').value, footer_note: q('#sc_footer_note').value, intro_html: ed.innerHTML, intro_bg: introBg, intro_color: introColor };
-    try { apply((await post(body)).content); q('#sc_status').textContent = 'Текстът, банерът и надписът са запазени.'; }
+    try { apply((await post(body)).content); img.src = 'api/banner.php?' + Date.now(); q('#sc_status').textContent = 'Текстът, банерът и надписът са запазени.'; }
     catch (err) { q('#sc_status').textContent = err.message; }
   });
 
@@ -136,7 +136,7 @@
       introHtml = c.intro_html || ''; introBg = c.intro_bg || ''; introColor = c.intro_color || '';
       for (const k in targets) targets[k].textContent = c[k];
       banner = c.banner || '';
-      img.src = banner || 'banner.jpg';
+      
     }
     paintPublic(introHtml, introBg, introColor); paint(ed, introHtml, introBg, introColor); syncPickers();
     q('#sc_delivery').value = DELIVERY_FEE; q('#sc_min').value = MIN_ORDER;
