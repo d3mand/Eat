@@ -25,7 +25,7 @@
     '<label>Фон на полето <input type="color" id="rte_bg" value="#ffffff"></label></div>' +
     '<div class="rte-bar"><span class="tiny">Преглед като на:</span><button type="button" data-view="1164" aria-pressed="true">Компютър</button><button type="button" data-view="354" aria-pressed="false">Телефон</button></div>' +
     '<div id="sc_wrap" style="overflow:hidden;margin:0 auto"><div id="sc_intro" class="intro" contenteditable="true" role="textbox" aria-multiline="true" style="margin:0;transform-origin:0 0"></div></div></div>' +
-    '<div class="field"><label for="sc_file">Снимка за банера (широка, хоризонтална)</label><input id="sc_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="sc_preview" alt="Преглед на банера" style="width:100%;max-height:180px;object-fit:cover;margin-top:8px" hidden></div>' +
+    '<div class="field"><label for="sc_file">Снимка за банера (широка, хоризонтална)</label><input id="sc_file" type="file" accept="image/jpeg,image/png,image/webp"><img id="sc_preview" alt="Преглед на банера" style="display:block;width:100%;height:auto;max-height:260px;object-fit:contain;object-position:center;background:#f7ece7;margin-top:8px" hidden></div>' +
     '<div class="field"><label for="sc_delivery">Доставка за гр. София (€)</label><input id="sc_delivery" type="number" min="0" max="1000" step="0.01" inputmode="decimal"></div>' +
     '<div class="field"><label for="sc_min">Минимална сума за поръчка (€, без доставката)</label><input id="sc_min" type="number" min="0" max="1000" step="0.01" inputmode="decimal"></div>' +
     Object.entries(labels).map(([k, t]) => `<div class="field"><label for="sc_${k}">${t}</label><input id="sc_${k}" maxlength="600"></div>`).join('') +
