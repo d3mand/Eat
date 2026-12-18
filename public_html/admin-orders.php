@@ -105,12 +105,40 @@ $labels=['new'=>'Нова','accepted'=>'Приета','preparing'=>'Пригот
 .admin-tabs .tab-link.active{background:#a83d07;color:#fff;border-color:#a83d07}
 .filter-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:110px;height:40px;padding:0 18px;border-radius:8px;border:1px solid #e4d8d3;background:#fff;color:#62584f;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .filter-btn.go{background:#a83d07;border-color:#a83d07;color:#fff}
+</style>
+<link rel="stylesheet" href="theme.css">
+<style>
+/* Еднаква цветова система и типография с „Меню и ястия“. */
+body{background:var(--cream);font-family:Manrope,Arial,sans-serif;color:var(--ink)}
+.wrap{max-width:1120px}
+.top h1{font-family:Cormorant,Georgia,serif;font-weight:600}
+.top p,.muted{color:var(--muted)}
+.card,.order,.stat{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+.stats{gap:12px}
+.stat{border-radius:12px;padding:12px 16px}
+.order{border-radius:16px;padding:20px}
+.total{color:var(--brand-dark)}
+.notes{background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.admin-tabs{border-bottom-color:var(--line)}
+.admin-tabs .tab-link.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.tab-link{border-radius:8px;min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+.filter-btn{min-width:110px;min-height:42px;height:auto;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--beet);outline-offset:2px}
+button.primary-btn,button.secondary-btn,button.danger-btn,a.secondary-btn{min-height:42px;border-radius:99px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.primary-btn{background:var(--brand);color:#fff;border:0}
+button.primary-btn:hover{background:var(--brand-dark);transform:translateY(-1px)}
+button.secondary-btn,a.secondary-btn{background:#f4e9e1;color:var(--brand-dark);border:0}
+button.secondary-btn:hover,a.secondary-btn:hover{background:#edd9cb}
+button.danger-btn{background:#f9e9e6;color:#9a3829;border:0}
+button.danger-btn:hover{background:#f2d8d3}
+.actions select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);font:inherit}
+@media(max-width:600px){.order{padding:14px}.filter-btn{flex:1 1 120px}}
 </style></head><body><main class="wrap">
 <?php if (!$authenticated): ?>
   <div class="card login"><h1 style="font:500 27px Georgia,serif;margin:0 0 6px">Администрация на поръчките</h1><p class="muted">Въведи администраторската парола, зададена в private/config.php.</p>
   <?php if ($error): ?><div class="error"><?=h($error)?></div><?php endif; ?>
   <?php if (($config['admin_password_hash']??'')==='PASTE_PASSWORD_HASH_HERE'): ?><div class="error">Първо задай администраторска парола в конфигурационния файл.</div><?php endif; ?>
-  <form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><div class="field"><label for="password">Парола</label><input id="password" name="password" type="password" required autocomplete="current-password"></div><button type="submit">Вход</button></form>
+  <form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><div class="field"><label for="password">Парола</label><input id="password" name="password" type="password" required autocomplete="current-password"></div><button type="submit" class="primary-btn">Вход</button></form>
   <p class="muted"><a href="index.html">Обратно към поръчките</a></p></div>
 <?php else: ?>
   <header class="top"><div><h1>Администраторски панел</h1><p>Централно управление на менюто, добавките, цените и настройките за всички клиенти.</p></div><div class="actions"><a class="tab-link" href="index.html">Към формата за поръчки</a></div></header>
@@ -119,7 +147,7 @@ $labels=['new'=>'Нова','accepted'=>'Приета','preparing'=>'Пригот
   <form method="get" class="card" style="padding:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:end">
     <label>От дата<br><input type="date" name="from" value="<?=h($from?->format('Y-m-d')??'')?>"></label>
     <label>До дата<br><input type="date" name="to" value="<?=h($to?->format('Y-m-d')??'')?>"></label>
-    <button type="submit" class="filter-btn go">Покажи</button><a class="filter-btn" href="admin-orders.php">Изчисти</a>
+    <button type="submit" class="filter-btn primary-btn">Покажи</button><a class="filter-btn secondary-btn" href="admin-orders.php">Изчисти</a>
   </form>
   <?php if ($filtered): ?><details class="card" style="padding:14px;margin-bottom:14px" open><summary><b>Общо поръчани за периода</b> (без отказаните)</summary>
     <table style="width:100%;border-collapse:collapse;margin-top:8px"><?php foreach($totals as [$name,$qty]): ?><tr style="border-top:1px solid var(--line)"><td style="padding:6px 0"><?=h($name)?></td><td style="text-align:right"><b><?=$qty?></b> бр.</td></tr><?php endforeach; ?></table>
@@ -133,8 +161,8 @@ $labels=['new'=>'Нова','accepted'=>'Приета','preparing'=>'Пригот
     <?php if(!empty($order['customer_address'])): ?><div class="notes"><b>Адрес за доставка:</b> <?=h($order['customer_address'])?></div><?php endif; ?>
 <?php if($order['notes']): ?><div class="notes"><b>Коментар:</b> <?=h($order['notes'])?></div><?php endif; ?>
     <?php if($showEmail && $order['email_error']): ?><div class="notes"><b>Проблем с имейла:</b> <?=h($order['email_error'])?></div><?php endif; ?>
-    <form method="post" class="actions"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><input type="hidden" name="order_id" value="<?=$id?>"><label class="muted" for="status-<?=$id?>">Статус:</label><select name="status" id="status-<?=$id?>"><?php foreach($labels as $value=>$label): ?><option value="<?=h($value)?>" <?=$order['status']===$value?'selected':''?>><?=h($label)?></option><?php endforeach; ?></select><button type="submit">Запази</button></form>
-    <?php if($order['status']==='cancelled'): ?><form method="post" style="margin-top:10px" onsubmit="return confirm('Да изтрия ли поръчката завинаги?')"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><button type="submit" name="delete_order" value="<?=$id?>" style="background:#a33;color:#fff">Изтрий поръчката</button></form><?php endif; ?>
+    <form method="post" class="actions"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><input type="hidden" name="order_id" value="<?=$id?>"><label class="muted" for="status-<?=$id?>">Статус:</label><select name="status" id="status-<?=$id?>"><?php foreach($labels as $value=>$label): ?><option value="<?=h($value)?>" <?=$order['status']===$value?'selected':''?>><?=h($label)?></option><?php endforeach; ?></select><button type="submit" class="primary-btn">Запази</button></form>
+    <?php if($order['status']==='cancelled'): ?><form method="post" style="margin-top:10px" onsubmit="return confirm('Да изтрия ли поръчката завинаги?')"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><button type="submit" name="delete_order" value="<?=$id?>" class="danger-btn">Изтрий поръчката</button></form><?php endif; ?>
     </article>
   <?php endforeach; ?>
 <?php endif; ?>
